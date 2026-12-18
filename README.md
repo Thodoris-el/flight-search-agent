@@ -1,0 +1,341 @@
+# Flight search database
+
+PostgreSQL with pgvector, reference-data seeds, synthetic flight offers, and
+destination embeddings, plus FastAPI endpoints for strict and hybrid flight search.
+The API resolves cities to airport codes and searches the database for matching offers.
+
+## Setup
+
+Use Python 3.11 or newer (3.12 recommended for the embedding dependencies),
+and Docker Desktop with Linux containers enabled. From the project root in PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+docker compose up -d --wait db
+.\.venv\Scripts\python.exe -m scripts.seed
+.\.venv\Scripts\python.exe -m scripts.generate_embeddings
+```
+
+The Python scripts load the project-root `.env`; existing process environment
+variables take precedence. PostgreSQL is exposed on localhost only.
+Initialization SQL runs when the database volume is first created. Editing
+these files does not migrate an existing database.
+
+## Seed behavior
+
+`scripts.seed` upserts 11 airports, 7 airlines, and 10 destinations. It deletes
+all existing flight offers (including their itineraries and segments) and creates
+1,000 synthetic offers in one transaction. Approximately half are round trips;
+approximately 30% of itineraries have one connection. Durations and airline routes
+are mock values, not real schedules. Flights depart over the following 180 days,
+and return legs leave 3–14 days after arrival.
+
+For repeatable offer contents and schedules, specify the same seed and start date:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.seed --count 1000 --seed 42 --start-date 2026-10-04 --round-trip-ratio 0.5
+```
+
+Dates use midnight UTC; ISO timestamps must include a timezone. Without
+`--start-date`, the generator uses today's midnight UTC. Generated IDs and
+creation timestamps are not reproducible. A round-trip ratio of 0 generates
+only one-way offers; 1 generates only round trips.
+
+Destination upserts preserve embeddings when city, country, and description are
+unchanged, and clear embeddings when any of those fields change. Run
+`scripts.generate_embeddings` after seeding to populate or refresh them. It uses
+`sentence-transformers/all-MiniLM-L6-v2`; the schema expects 384 dimensions.
+The first embedding run downloads the model.
+
+## Checks
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+PostgreSQL checks are skipped unless `FLIGHT_TEST_DATABASE_URL` points to a
+test database. They create a temporary schema and roll it back after each test.
+The test database user must be able to create schemas and the vector extension.
+
+```powershell
+$env:FLIGHT_TEST_DATABASE_URL = 'postgresql://flights:flights@127.0.0.1:5432/flights'
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+Remove-Item Env:FLIGHT_TEST_DATABASE_URL
+```
+
+## Flight search API
+
+Start the API from the project root:
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn api.main:app --reload
+```
+
+`POST /flights/search` accepts exactly these three required criteria:
+
+```json
+{
+  "departure": {"type": "city", "city": "Athens"},
+  "destination": {"type": "airport", "airport_code": "LHR"},
+  "max_price": 300
+}
+```
+
+Either location can select a city or an airport. The explicit `type` prevents
+ambiguous inputs. City names are trimmed and will match exactly without case
+sensitivity; airport codes are trimmed and uppercased. All filters must match.
+The price ceiling is inclusive, in EUR, and applies to the whole offer. Route
+criteria describe the outbound journey's first origin and final destination,
+including connecting flights. No departure-date filter is applied.
+
+Pydantic validates requests and defines the response format. Unknown
+fields, blank cities, malformed airport codes, and invalid prices produce HTTP
+422. Valid searches return up to five offers sorted by total price ascending,
+with offer ID breaking price ties. City inputs resolve to all airport codes for
+that city using case-insensitive exact matching. Results contain complete outbound
+and return itineraries, with segments in travel order. Unknown locations or no
+matching offers return `{"offers": []}`. Database connection failures return HTTP 503.
+
+Interactive documentation is at `http://127.0.0.1:8000/docs`; agents can read the
+machine-readable contract at `http://127.0.0.1:8000/openapi.json`. The stable
+operation ID is `search_flights`.
+
+API tests also require the test dependency:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install "httpx>=0.27,<1"
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+## Hybrid search API
+
+`POST /flights/hybrid-search` accepts three required fields:
+
+```json
+{
+  "departure": {"type": "airport", "airport_code": "ATH"},
+  "max_price": 300,
+  "destination_description": "A warm Mediterranean destination with beaches and historic towns"
+}
+```
+
+Departure uses the same city/airport variants as strict search. The description
+is trimmed, must contain 1–2,000 characters, and expresses destination preferences
+for semantic matching. Price uses the same inclusive EUR ceiling and
+validation as strict search. Unknown fields are rejected.
+
+The endpoint defines Pydantic request/response schemas and OpenAPI operation
+`hybrid_search_flights`. Invalid inputs return HTTP 422; valid inputs return HTTP
+200 with up to 10 offers from the top RRF destinations. Each destination contributes
+its cheapest qualifying offer; price ties use offer ID. Offers remain in RRF
+relevance order and include full itineraries, destination ID, RRF score, and
+BM25/HNSW source ranks. Unknown departures or no matches return `{"offers": []}`.
+Database connection failures return HTTP 503. Run destination embedding generation
+after seeding; the query model loads on first use and may download its weights.
+
+The first hybrid service step is available as
+`services.hybrid_search.resolve_departure_airport_codes(request.departure)`.
+It resolves cities to all matching airport codes using a case-insensitive exact
+database lookup, returning an empty list for unknown cities. Explicit airport
+codes pass through without a database lookup. This helper shares the city
+resolver used by strict search and is used by the hybrid endpoint.
+
+## BM25 destination retrieval
+
+`services.bm25.search_bm25_destinations(request.destination_description, limit=20)`
+retrieves keyword candidates from PostgreSQL destinations. It scores the combined
+city, country, and description text with BM25 (`k1=1.2`, `b=0.75`) using positive
+Lucene-style IDF. Unicode word tokens are case-insensitive, query terms are
+deduplicated, and no stemming or synonym expansion is performed.
+
+Results contain destination ID, airport code, city, country, and BM25 score,
+sorted by score descending and destination ID for ties. Only positive-score
+destinations linked to an airport are returned. Empty queries or no keyword
+matches produce an empty list. The default 20 candidates are for rank fusion,
+not a final flight-offer limit.
+
+This implementation loads and scores the complete destination corpus in Python
+on each call, suitable for the current small seed dataset. It requires no new
+PostgreSQL extension or embedding. HNSW retrieval is available separately below;
+BM25 also accepts an eligible destination-ID set before its candidate limit,
+while preserving full-corpus statistics. The hybrid endpoint uses this filtered ranking.
+
+## HNSW destination retrieval
+
+`services.hnsw.search_hnsw_destinations(description, departure_codes=["ATH"], max_price=300, limit=20)`
+embeds the query with the same 384-dimensional model used by the seed script and
+retrieves destinations using the existing cosine HNSW index. PostgreSQL's vector
+extension must be version 0.8.0 or newer; the service checks this at runtime.
+
+Departure, inclusive EUR price, valid destination embeddings, and outbound route
+eligibility are applied inside the nearest-neighbor query before its LIMIT.
+`hnsw.iterative_scan=strict_order`, `ef_search=80`, `max_scan_tuples=20000`, and
+`scan_mem_multiplier=2` allow the scan to continue beyond its initial candidates.
+These settings are local to the search transaction and caller settings are restored.
+The planner may choose an exact scan for small tables.
+
+If the approximate query returns fewer than the requested candidates, an exact
+distance sort reruns the same filters. This prevents a scan-budget underfill from
+being treated as no matches, at the cost of a potentially expensive fallback.
+Fewer results are still valid when insufficient eligible destinations have nonzero
+embeddings. Iterative scans do not remove dead index entries; normal database
+vacuuming is still needed. Null and zero vectors cannot participate in cosine search.
+
+Results contain destination ID, airport code, city, country, cosine distance, and
+a similarity score (`1 - distance`). They are sorted by distance, then destination
+ID. A full approximate result is not guaranteed to be the globally exact nearest
+set. This retrieval is used by the hybrid endpoint before RRF fusion.
+
+## Reciprocal rank fusion
+
+`services.hybrid_search.search_hybrid_destinations(request)` resolves the departure,
+retrieves up to 20 eligible candidates from each of BM25 and HNSW, and returns
+up to 10 unique destinations ranked by equal-weight RRF. Both sources apply the
+same outbound route and inclusive EUR price rules before their candidate limits.
+BM25 can contribute valid destinations whose embeddings are missing.
+
+`services.rrf.reciprocal_rank_fusion(bm25_matches, hnsw_matches)` is the standalone
+fusion step. It uses one-based ranks and `sum(1 / (60 + rank))`, ignoring raw
+BM25 and cosine score scales. Duplicate destination IDs are counted once per
+source. Results are ordered by fused score descending, then destination ID,
+and include the fused score and individual source ranks (`None` when absent).
+The score is a ranking score, not a probability.
+
+Fewer than 10 results are returned when the combined candidate lists contain
+fewer qualifying destinations. These are destination candidates, not flight
+offers. `services.hybrid_search.search_hybrid_flights(request)` additionally
+retrieves the cheapest offer per ranked destination and returns the HTTP response
+model used by `/flights/hybrid-search`. Offers and all their itinerary segments
+are fetched in one query after candidate ranking.
+
+## Exact query agent
+
+`flight_agents.exact_query.create_exact_query_agent()` creates the exact-search
+specialist using the OpenAI Agents SDK. Project agents live in `flight_agents`
+to avoid shadowing the SDK's `agents` package.
+
+Configure the hosted model provider in the project-root `.env`, then start the
+flight API. `FLIGHT_API_BASE_URL` defaults to `http://127.0.0.1:8000`.
+
+```powershell
+.\.venv\Scripts\python.exe -m flight_agents.exact_query --departure Athens --departure-type city --destination LHR --destination-type airport --max-price 300
+```
+
+For programmatic use, pass the existing Pydantic `FlightSearchRequest` to
+`await flight_agents.exact_query.run_exact_query(request)`. It returns a validated
+`FlightSearchResponse`. Origin means departure; destination identifies where to fly.
+
+The agent has one function tool, `search_exact_flights`, whose schema explicitly
+distinguishes city names from airport codes. The tool validates the request and
+POSTs to `/flights/search`; it does not access the database directly. The agent
+requires a tool call and stops at its result, preserving the API's prices,
+ordering, and full itineraries without an additional model-generated answer.
+An empty API result stays empty; HTTP errors, timeouts, and malformed responses
+raise errors rather than returning fabricated offers.
+
+Agent tests use
+the real SDK runner with a deterministic fake model and mocked HTTP transport;
+they do not require a key or make paid OpenAI requests.
+
+
+## Hybrid query agent
+
+`flight_agents.hybrid_query.create_hybrid_query_agent()` creates the hybrid-search
+specialist with the `search_hybrid_flights` function tool. It uses the same
+API URL, OpenAI key, and optional model configuration as the exact agent.
+
+```powershell
+.\.venv\Scripts\python.exe -m flight_agents.hybrid_query --departure Athens --departure-type city --max-price 300 --destination-description "Sunny beaches and ancient ruins"
+```
+
+Pass a Pydantic `HybridFlightSearchRequest` to
+`await flight_agents.hybrid_query.run_hybrid_query(request)` for programmatic use.
+The tool validates departure, budget, and description, then POSTs to
+`/flights/hybrid-search`. It returns a validated `HybridFlightSearchResponse`
+with up to ten offers in the API's RRF relevance order, preserving scores,
+source ranks, and full itineraries. It stops at the tool result without another
+model turn. API errors propagate rather than becoming empty results.
+
+
+## Manager agent
+
+`flight_agents.manager.create_manager_agent()` creates the user-facing assistant.
+It calls the exact specialist for a named destination and the hybrid specialist
+for a destination description. It asks for missing departure, maximum EUR price,
+or destination information before searching. The manager keeps control of the
+conversation and presents the specialist results.
+
+Run an interactive conversation with the existing OpenAI/API configuration:
+
+```powershell
+.\.venv\Scripts\python.exe -m flight_agents.manager
+```
+
+Type `exit` or `quit` to finish. The CLI retains conversation context in an
+in-memory SDK session for the duration of the process. For programmatic use:
+
+```python
+import sys
+from agents import SQLiteSession
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+from flight_agents.manager import run_manager_query
+
+session = SQLiteSession("my-flight-chat")
+result = await run_manager_query("I want a beach destination", session=session)
+print(result.final_output)  # May ask for departure and budget.
+result = await run_manager_query("From Athens, up to 300 EUR", session=session)
+print(result.final_output)
+```
+
+Reuse a separate session per user conversation. Each manager run uses
+`max_turns=5`; each nested specialist run also has a five-turn ceiling. SDK turns
+count model iterations within a run, not user messages, and nested runs have
+separate limits. Reaching the limit raises `MaxTurnsExceeded`. Search failures
+propagate; they are not reported as no matching flights. Routing and clarification
+are model decisions guided by instructions. Tests exercise both routes, session
+history, clarification without API calls, and the turn limit using fake models;
+live OpenAI behavior has not been tested.
+
+This follows the manager pattern in the
+[official OpenAI documentation](https://developers.openai.com/api/docs/guides/agents/orchestration).
+
+## Groq hosted model
+
+The agents use Groq by default, so no model needs to be downloaded locally.
+Create a key in the [Groq Console](https://console.groq.com), then add this to
+the project-root `.env`:
+
+```env
+LLM_PROVIDER=groq
+GROQ_API_KEY=your_groq_key
+LLM_MODEL=openai/gpt-oss-20b
+```
+
+Groq is OpenAI-compatible and is configured through the SDK's Chat Completions
+model path. The free tier has rate limits; a rate-limit response is shown in the
+terminal log as an API/model error. To return to OpenAI, set
+`LLM_PROVIDER=openai`, set `OPENAI_API_KEY`, and optionally set `LLM_MODEL`.
+
+
+## Terminal logging
+
+Logging is enabled automatically for both the agents and API. Each line includes
+its timestamp, severity, and a JSON event. The agent terminal shows user messages,
+model steps and token usage, selected specialists, tool arguments and outputs,
+API endpoints, HTTP statuses and timings, complete offers, and run failures.
+The API terminal shows requests (including validation failures), criteria,
+resolved airports, hybrid candidate counts, RRF rankings, and returned offers.
+
+For example, an exact search produces `manager.run.start`, `tool.start` with
+`exact_flight_search`, the specialist's `search_exact_flights`, `api.call` with
+`/flights/search`, `api.response`, `api.results`, and the manager's final output.
+A clarification produces an agent output without an API call.
+
+Output goes to the terminal's stderr; no log files are created. Optionally set
+`FLIGHT_LOG_LEVEL=WARNING` to suppress routine events (default: `INFO`). Search
+criteria and results are logged in full. API keys, authorization headers,
+database connection strings, and hidden model reasoning are not logged.
