@@ -1,0 +1,278 @@
+[
+  {
+    "id": "agent_exact_01",
+    "category": "exact",
+    "turns": [
+      {
+        "message": "Find flights from Athens to Rome up to 300 EUR",
+        "expected_tool": "exact_flight_search",
+        "expected_args": {
+          "departure": "Athens",
+          "departure_type": "city",
+          "destination": "Rome",
+          "destination_type": "city",
+          "max_price": "300"
+        }
+      }
+    ]
+  },
+  {
+    "id": "agent_exact_02",
+    "category": "exact",
+    "turns": [
+      {
+        "message": "Show me flights from ATH to London under €250",
+        "expected_tool": "exact_flight_search",
+        "expected_args": {
+          "departure": "ATH",
+          "departure_type": "airport",
+          "destination": "London",
+          "destination_type": "city",
+          "max_price": "250"
+        }
+      }
+    ]
+  },
+  {
+    "id": "agent_exact_03",
+    "category": "exact",
+    "turns": [
+      {
+        "message": "I need a flight from athens to lhr with a maximum budget of 300 euros",
+        "expected_tool": "exact_flight_search",
+        "expected_args": {
+          "departure": "Athens",
+          "departure_type": "city",
+          "destination": "LHR",
+          "destination_type": "airport",
+          "max_price": "300"
+        }
+      }
+    ]
+  },
+  {
+    "id": "agent_exact_04",
+    "category": "exact",
+    "turns": [
+      {
+        "message": "Search flights departing LHR going to CDG, max price 250.50 EUR",
+        "expected_tool": "exact_flight_search",
+        "expected_args": {
+          "departure": "LHR",
+          "departure_type": "airport",
+          "destination": "CDG",
+          "destination_type": "airport",
+          "max_price": "250.50"
+        }
+      }
+    ]
+  },
+  {
+    "id": "agent_exact_05",
+    "category": "exact",
+    "turns": [
+      {
+        "message": "Find flights from Athens to Malta for at most 200 EUR",
+        "expected_tool": "exact_flight_search",
+        "expected_args": {
+          "departure": "Athens",
+          "departure_type": "city",
+          "destination": "Malta",
+          "destination_type": "city",
+          "max_price": "200"
+        }
+      }
+    ]
+  },
+  {
+    "id": "agent_hybrid_01",
+    "category": "hybrid",
+    "turns": [
+      {
+        "message": "I want to fly from Athens to a warm Mediterranean island with beaches and historic towns, up to 300 EUR",
+        "expected_tool": "hybrid_flight_search",
+        "expected_args": {
+          "departure": "Athens",
+          "departure_type": "city",
+          "max_price": "300",
+          "description_must_contain_any": ["beach", "warm", "mediterranean", "island"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "agent_hybrid_02",
+    "category": "hybrid",
+    "turns": [
+      {
+        "message": "Recommend flights departing ATH under €400 for a romantic European getaway with art museums and cafes",
+        "expected_tool": "hybrid_flight_search",
+        "expected_args": {
+          "departure": "ATH",
+          "departure_type": "airport",
+          "max_price": "400",
+          "description_must_contain_any": ["romantic", "art", "museum", "cafe"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "agent_hybrid_03",
+    "category": "hybrid",
+    "turns": [
+      {
+        "message": "Looking for flights from London up to 500 EUR to a walkable city with canals and cycling",
+        "expected_tool": "hybrid_flight_search",
+        "expected_args": {
+          "departure": "London",
+          "departure_type": "city",
+          "max_price": "500",
+          "description_must_contain_any": ["canal", "cycling", "walkable"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "agent_hybrid_04",
+    "category": "hybrid",
+    "turns": [
+      {
+        "message": "Find flights from LHR with a 600 EUR budget to a modern Asian city with technology and temples",
+        "expected_tool": "hybrid_flight_search",
+        "expected_args": {
+          "departure": "LHR",
+          "departure_type": "airport",
+          "max_price": "600",
+          "description_must_contain_any": ["asian", "technology", "temple", "modern"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "agent_clarify_01",
+    "category": "clarify",
+    "turns": [
+      {
+        "message": "Find flights from Athens to Rome",
+        "expected_tool": null
+      }
+    ]
+  },
+  {
+    "id": "agent_clarify_02",
+    "category": "clarify",
+    "turns": [
+      {
+        "message": "I want to go to Barcelona with a max budget of 300 EUR",
+        "expected_tool": null
+      }
+    ]
+  },
+  {
+    "id": "agent_clarify_03",
+    "category": "clarify",
+    "turns": [
+      {
+        "message": "Find me flights leaving from Athens under 250 EUR",
+        "expected_tool": null
+      }
+    ]
+  },
+  {
+    "id": "agent_edge_01",
+    "category": "edge_empty",
+    "turns": [
+      {
+        "message": "Find flights from Atlantis to Rome up to 500 EUR",
+        "expected_tool": "exact_flight_search",
+        "expected_args": {
+          "departure": "Atlantis",
+          "departure_type": "city",
+          "destination": "Rome",
+          "destination_type": "city",
+          "max_price": "500"
+        },
+        "expect_empty": true
+      }
+    ]
+  },
+  {
+    "id": "agent_edge_02",
+    "category": "edge_empty",
+    "turns": [
+      {
+        "message": "Find flights from Athens to London with a maximum price of 10 EUR",
+        "expected_tool": "exact_flight_search",
+        "expected_args": {
+          "departure": "Athens",
+          "departure_type": "city",
+          "destination": "London",
+          "destination_type": "city",
+          "max_price": "10"
+        },
+        "expect_empty": true
+      }
+    ]
+  },
+  {
+    "id": "agent_multi_01",
+    "category": "multi_turn",
+    "turns": [
+      {
+        "message": "I want a warm beach destination",
+        "expected_tool": null
+      },
+      {
+        "message": "From Athens, up to 300 EUR",
+        "expected_tool": "hybrid_flight_search",
+        "expected_args": {
+          "departure": "Athens",
+          "departure_type": "city",
+          "max_price": "300",
+          "description_must_contain_any": ["beach", "warm", "sea", "coast"]
+        }
+      }
+    ]
+  },
+  {
+    "id": "agent_multi_02",
+    "category": "multi_turn",
+    "turns": [
+      {
+        "message": "Can you find me flights to Paris?",
+        "expected_tool": null
+      },
+      {
+        "message": "Departing from LHR, budget is 350 EUR",
+        "expected_tool": "exact_flight_search",
+        "expected_args": {
+          "departure": "LHR",
+          "departure_type": "airport",
+          "destination": "Paris",
+          "destination_type": "city",
+          "max_price": "350"
+        }
+      }
+    ]
+  },
+  {
+    "id": "agent_multi_03",
+    "category": "multi_turn",
+    "turns": [
+      {
+        "message": "I have 400 EUR to fly out of Athens",
+        "expected_tool": null
+      },
+      {
+        "message": "Somewhere with ancient monuments, cafes, and Italian food",
+        "expected_tool": "hybrid_flight_search",
+        "expected_args": {
+          "departure": "Athens",
+          "departure_type": "city",
+          "max_price": "400",
+          "description_must_contain_any": ["monument", "ancient", "cafe", "italian"]
+        }
+      }
+    ]
+  }
+]

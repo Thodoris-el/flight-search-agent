@@ -1,0 +1,122 @@
+[
+  {
+    "id": "ret_lex_01",
+    "category": "lexical",
+    "query": "canals cycling walkable",
+    "expected_airports": ["AMS"],
+    "departure": {"type": "airport", "airport_code": "LHR"},
+    "max_price": "1500"
+  },
+  {
+    "id": "ret_lex_02",
+    "category": "lexical",
+    "query": "skyscrapers Broadway energetic",
+    "expected_airports": ["JFK"],
+    "departure": {"type": "airport", "airport_code": "LHR"},
+    "max_price": "1500"
+  },
+  {
+    "id": "ret_lex_03",
+    "category": "lexical",
+    "query": "mosques Turkish cuisine markets",
+    "expected_airports": ["IST"],
+    "departure": {"type": "airport", "airport_code": "LHR"},
+    "max_price": "1500"
+  },
+  {
+    "id": "ret_lex_04",
+    "category": "lexical",
+    "query": "Greek islands ancient landmarks",
+    "expected_airports": ["ATH"],
+    "departure": {"type": "airport", "airport_code": "LHR"},
+    "max_price": "1500"
+  },
+  {
+    "id": "ret_lex_05",
+    "category": "lexical",
+    "query": "alternative culture music creative capital",
+    "expected_airports": ["BER"],
+    "departure": {"type": "airport", "airport_code": "LHR"},
+    "max_price": "1500"
+  },
+  {
+    "id": "ret_sem_01",
+    "category": "semantic",
+    "query": "high-tech Asian city with shrines and futuristic gadgets",
+    "expected_airports": ["HND"],
+    "departure": {"type": "airport", "airport_code": "LHR"},
+    "max_price": "1500"
+  },
+  {
+    "id": "ret_sem_02",
+    "category": "semantic",
+    "query": "biking along waterways and bridges in northern Europe",
+    "expected_airports": ["AMS"],
+    "departure": {"type": "airport", "airport_code": "LHR"},
+    "max_price": "1500"
+  },
+  {
+    "id": "ret_sem_03",
+    "category": "semantic",
+    "query": "sunny island getaway for ocean dips and coastal romance",
+    "expected_airports": ["MLA"],
+    "departure": {"type": "airport", "airport_code": "LHR"},
+    "max_price": "1500"
+  },
+  {
+    "id": "ret_sem_04",
+    "category": "semantic",
+    "query": "live theater shows and towering downtown avenues in America",
+    "expected_airports": ["JFK"],
+    "departure": {"type": "airport", "airport_code": "LHR"},
+    "max_price": "1500"
+  },
+  {
+    "id": "ret_sem_05",
+    "category": "semantic",
+    "query": "gourmet gastronomy, fashion boutiques, and classic art galleries",
+    "expected_airports": ["CDG"],
+    "departure": {"type": "airport", "airport_code": "LHR"},
+    "max_price": "1500"
+  },
+  {
+    "id": "ret_mix_01",
+    "category": "mixed",
+    "query": "Italian pasta and ruins for a romantic weekend",
+    "expected_airports": ["FCO"],
+    "departure": {"type": "airport", "airport_code": "LHR"},
+    "max_price": "1500"
+  },
+  {
+    "id": "ret_mix_02",
+    "category": "mixed",
+    "query": "Spain seaside holiday with tapas and vibrant evening scene",
+    "expected_airports": ["BCN"],
+    "departure": {"type": "airport", "airport_code": "LHR"},
+    "max_price": "1500"
+  },
+  {
+    "id": "ret_mix_03",
+    "category": "mixed",
+    "query": "France luxury cuisine and gallery visits",
+    "expected_airports": ["CDG"],
+    "departure": {"type": "airport", "airport_code": "LHR"},
+    "max_price": "1500"
+  },
+  {
+    "id": "ret_mix_04",
+    "category": "mixed",
+    "query": "Germany underground clubbing and Cold War heritage",
+    "expected_airports": ["BER"],
+    "departure": {"type": "airport", "airport_code": "LHR"},
+    "max_price": "1500"
+  },
+  {
+    "id": "ret_mix_05",
+    "category": "mixed",
+    "query": "crossroads of Europe and Asia with bazaars and Bosphorus views",
+    "expected_airports": ["IST"],
+    "departure": {"type": "airport", "airport_code": "LHR"},
+    "max_price": "1500"
+  }
+]

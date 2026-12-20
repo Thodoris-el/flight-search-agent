@@ -63,7 +63,7 @@ def build_hybrid_specialist_input(options) -> str:
 
 def create_manager_agent(
     *, api_base_url: str | None = None, model=None, specialist_model=None,
-    http_client: httpx.AsyncClient | None = None, run_config: RunConfig | None = None,
+    http_client: httpx.AsyncClient | None = None, run_config: RunConfig | None = None, hooks=None,
 ) -> Agent:
     specialist_options = dict(
         api_base_url=api_base_url, model=specialist_model or model, http_client=http_client,
@@ -108,6 +108,7 @@ def create_manager_agent(
                 max_turns=MAX_TURNS, run_config=run_config, failure_error_function=None,
                 parameters=ExactSearchToolInput,
                 input_builder=build_exact_specialist_input,
+                hooks=hooks,
             ),
             hybrid.as_tool(
                 tool_name="hybrid_flight_search",
@@ -115,6 +116,7 @@ def create_manager_agent(
                 max_turns=MAX_TURNS, run_config=run_config, failure_error_function=None,
                 parameters=HybridSearchToolInput,
                 input_builder=build_hybrid_specialist_input,
+                hooks=hooks,
             ),
         ],
     )
@@ -124,7 +126,7 @@ def create_manager_agent(
 async def run_manager_query(
     message: str, *, session=None, api_base_url: str | None = None,
     model=None, specialist_model=None, http_client: httpx.AsyncClient | None = None,
-    run_config: RunConfig | None = None,
+    run_config: RunConfig | None = None, hooks=None,
 ):
     """Return the SDK result; reuse a session to retain clarification context."""
     if not message.strip():
@@ -132,10 +134,10 @@ async def run_manager_query(
     event("user.message", message=message)
     agent = create_manager_agent(
         api_base_url=api_base_url, model=model, specialist_model=specialist_model,
-        http_client=http_client, run_config=run_config,
+        http_client=http_client, run_config=run_config, hooks=hooks,
     )
     return await Runner.run(
-        agent, input=message, session=session, max_turns=MAX_TURNS, run_config=run_config,
+        agent, input=message, session=session, max_turns=MAX_TURNS, run_config=run_config, hooks=hooks,
     )
 
 

@@ -372,3 +372,55 @@ Output goes to the terminal's stderr; no log files are created. Optionally set
 `FLIGHT_LOG_LEVEL=WARNING` to suppress routine events (default: `INFO`). Search
 criteria and results are logged in full. API keys, authorization headers,
 database connection strings, and hidden model reasoning are not logged.
+
+## Evaluation
+
+The zero-dependency evaluation suite under `evals/` benchmarks (1) deterministic
+hybrid retrieval (BM25 vs HNSW vs Hybrid RRF) and (2) live manager-agent routing,
+argument accuracy, offer/price faithfulness, latency, and token usage.
+
+First seed the database with the reproducible dataset and generate embeddings:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.seed --count 1000 --seed 42 --start-date 2026-10-04 --round-trip-ratio 0.5
+.\.venv\Scripts\python.exe -m scripts.generate_embeddings
+```
+
+Run the deterministic retrieval eval (15 golden queries across `lexical`, `semantic`, and `mixed`):
+
+```powershell
+.\.venv\Scripts\python.exe -m evals.eval_retrieval --output evals/retrieval_results.json
+```
+
+Start the FastAPI server, then run the live manager agent eval (17 cases, sequential with Groq free-tier rate-limit delay and 429 retry/backoff):
+
+```powershell
+.\.venv\Scripts\python.exe -m evals.eval_agent --delay-seconds 6.5 --output evals/agent_results.json
+```
+
+To recompute metrics offline from saved traces without calling PostgreSQL or the LLM API:
+
+```powershell
+.\.venv\Scripts\python.exe -m evals.eval_retrieval --from-results evals/retrieval_results.json
+.\.venv\Scripts\python.exe -m evals.eval_agent --from-results evals/agent_results.json
+```
+
+### Retrieval Eval (Pending run)
+
+| Category | Cases | BM25 Hit@1 | BM25 Hit@3 | BM25 MRR | HNSW Hit@1 | HNSW Hit@3 | HNSW MRR | Hybrid Hit@1 | Hybrid Hit@3 | Hybrid MRR |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| lexical | 5 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |
+| semantic | 5 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |
+| mixed | 5 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |
+| **overall** | 15 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |
+
+### Manager Agent Eval (Pending run)
+
+| Category | Cases | Routing Acc | Arg Acc | Faithfulness | Median Latency | p95 Latency | Total Tokens | LLM Requests | Errors |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| exact | 5 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |
+| hybrid | 4 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |
+| clarify | 3 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |
+| edge_empty | 2 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |
+| multi_turn | 3 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |
+| **overall** | 17 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |
