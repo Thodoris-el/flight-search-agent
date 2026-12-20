@@ -16,16 +16,24 @@ app = FastAPI(
 app.include_router(router)
 
 
+@app.get("/health", tags=["Health"], operation_id="health_check")
+def health_check() -> dict[str, str]:
+    return {"status": "ok"}
+
+
 @app.middleware("http")
 async def log_requests(request, call_next):
     started = perf_counter()
-    event("http.request", method=request.method, path=request.url.path)
+    log_request = request.url.path != "/health"
+    if log_request:
+        event("http.request", method=request.method, path=request.url.path)
     try:
         response = await call_next(request)
     except Exception as error:
         event("http.error", level=logging.ERROR, path=request.url.path,
               error_type=type(error).__name__, elapsed_ms=round((perf_counter() - started) * 1000, 2))
         raise
-    event("http.response", path=request.url.path, status=response.status_code,
-          elapsed_ms=round((perf_counter() - started) * 1000, 2))
+    if log_request:
+        event("http.response", path=request.url.path, status=response.status_code,
+              elapsed_ms=round((perf_counter() - started) * 1000, 2))
     return response

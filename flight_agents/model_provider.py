@@ -26,7 +26,7 @@ def configured_model(model=None):
         # Disable OpenAI tracing because this run does not have OpenAI credentials.
         set_tracing_disabled(True)
         return OpenAIChatCompletionsModel(
-            model=os.getenv("LLM_MODEL", "openai/gpt-oss-20b"),
+            model=os.getenv("LLM_MODEL") or "openai/gpt-oss-20b",
             openai_client=AsyncOpenAI(api_key=api_key, base_url=GROQ_BASE_URL),
         )
     if provider == "openai":

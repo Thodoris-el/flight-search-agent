@@ -23,6 +23,39 @@ variables take precedence. PostgreSQL is exposed on localhost only.
 Initialization SQL runs when the database volume is first created. Editing
 these files does not migrate an existing database.
 
+### Docker (full stack)
+
+Run PostgreSQL + pgvector, idempotent seeding/embedding bootstrap, and the FastAPI server together (requires Docker Desktop running):
+
+```powershell
+docker compose up -d --build
+```
+
+The API is available at `http://127.0.0.1:8000` (health check at `/health`). Subsequent starts skip seeding and embedding generation once data and embeddings exist. To force a full re-seed and re-embed:
+
+```powershell
+docker compose run --rm -e FORCE_SEED=1 seed
+```
+
+Run the interactive manager agent against the containerized API (reads LLM keys from `.env` or your environment):
+
+```powershell
+docker compose run --rm agent
+```
+
+Run one-shot exact or hybrid specialist queries inside the agent container:
+
+```powershell
+docker compose run --rm agent python -m flight_agents.exact_query --departure Athens --departure-type city --destination LHR --destination-type airport --max-price 300
+docker compose run --rm agent python -m flight_agents.hybrid_query --departure Athens --departure-type city --max-price 300 --destination-description "Sunny beaches and ancient ruins"
+```
+
+Run the full test suite (including PostgreSQL/pgvector integration checks):
+
+```powershell
+docker compose run --rm tests
+```
+
 ## Seed behavior
 
 `scripts.seed` upserts 11 airports, 7 airlines, and 10 destinations. It deletes

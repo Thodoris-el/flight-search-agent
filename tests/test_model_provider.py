@@ -26,6 +26,14 @@ class ModelProviderTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "GROQ_API_KEY"):
                 configured_model()
 
+    def test_groq_empty_model_falls_back_to_default(self):
+        with patch.dict("os.environ", {
+            "LLM_PROVIDER": "groq", "GROQ_API_KEY": "test-key", "LLM_MODEL": "",
+        }, clear=True), patch("flight_agents.model_provider.load_dotenv"):
+            model = configured_model()
+        self.assertIsInstance(model, OpenAIChatCompletionsModel)
+        self.assertEqual(model.model, "openai/gpt-oss-20b")
+
     def test_openai_remains_available(self):
         with patch.dict("os.environ", {"LLM_PROVIDER": "openai", "LLM_MODEL": "gpt-5"}, clear=True):
             self.assertEqual(configured_model(), "gpt-5")
