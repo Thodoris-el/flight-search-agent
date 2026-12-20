@@ -1,0 +1,107 @@
+[
+  {
+    "id": "pol_ret_exact_01",
+    "category": "exact_clause",
+    "query": "Aegean ComfortFlex refund fee €45",
+    "airline_code": "A3",
+    "expected_chunks": [{"airline_code": "A3", "section_heading": "Changes and Refunds"}]
+  },
+  {
+    "id": "pol_ret_exact_02",
+    "category": "exact_clause",
+    "query": "British Airways Club Business two 32 kg cabin 23 kg",
+    "airline_code": "BA",
+    "expected_chunks": [{"airline_code": "BA", "section_heading": "Cabin Baggage"}]
+  },
+  {
+    "id": "pol_ret_exact_03",
+    "category": "exact_clause",
+    "query": "Turkish Airlines EcoFly 15 kg ExtraFly 20 kg PrimeFly 23 kg",
+    "airline_code": "TK",
+    "expected_chunks": [{"airline_code": "TK", "section_heading": "Checked Baggage"}]
+  },
+  {
+    "id": "pol_ret_exact_04",
+    "category": "exact_clause",
+    "query": "Lufthansa Deutsche Bahn rail voucher domestic German delay 3 hours",
+    "airline_code": "LH",
+    "expected_chunks": [{"airline_code": "LH", "section_heading": "Delays and Disruptions"}]
+  },
+  {
+    "id": "pol_ret_exact_05",
+    "category": "exact_clause",
+    "query": "KLM Schiphol bag drop Schengen 40 minutes non-Schengen 60 minutes",
+    "airline_code": "KL",
+    "expected_chunks": [{"airline_code": "KL", "section_heading": "Check-In Deadlines"}]
+  },
+  {
+    "id": "pol_ret_sem_01",
+    "category": "semantic",
+    "query": "How much carry-on weight can I take on board with Iberia in coach?",
+    "airline_code": "IB",
+    "expected_chunks": [{"airline_code": "IB", "section_heading": "Cabin Baggage"}]
+  },
+  {
+    "id": "pol_ret_sem_02",
+    "category": "semantic",
+    "query": "If my flight is canceled overnight in Istanbul, do I get a hotel or sightseeing?",
+    "airline_code": "TK",
+    "expected_chunks": [{"airline_code": "TK", "section_heading": "Delays and Disruptions"}]
+  },
+  {
+    "id": "pol_ret_sem_03",
+    "category": "semantic",
+    "query": "Can I get my money back if I cancel shortly after booking?",
+    "airline_code": "LH",
+    "expected_chunks": [{"airline_code": "LH", "section_heading": "Changes and Refunds"}]
+  },
+  {
+    "id": "pol_ret_sem_04",
+    "category": "semantic",
+    "query": "When do I need to arrive at the airport to drop my suitcase?",
+    "airline_code": "AF",
+    "expected_chunks": [{"airline_code": "AF", "section_heading": "Check-In Deadlines"}]
+  },
+  {
+    "id": "pol_ret_sem_05",
+    "category": "semantic",
+    "query": "What perks come with buying the most expensive economy ticket tier?",
+    "airline_code": "A3",
+    "expected_chunks": [{"airline_code": "A3", "section_heading": "Fare Classes"}]
+  },
+  {
+    "id": "pol_ret_cross_01",
+    "category": "cross_airline",
+    "query": "How much does adding a 23 kg checked bag cost online?",
+    "airline_code": "IB",
+    "expected_chunks": [{"airline_code": "IB", "section_heading": "Checked Baggage"}]
+  },
+  {
+    "id": "pol_ret_cross_02",
+    "category": "cross_airline",
+    "query": "What is the change fee on the cheapest Light fare?",
+    "airline_code": "AF",
+    "expected_chunks": [{"airline_code": "AF", "section_heading": "Changes and Refunds"}]
+  },
+  {
+    "id": "pol_ret_cross_03",
+    "category": "cross_airline",
+    "query": "What is the Economy overweight fee between 23 and 32 kg?",
+    "airline_code": "KL",
+    "expected_chunks": [{"airline_code": "KL", "section_heading": "Checked Baggage"}]
+  },
+  {
+    "id": "pol_ret_cross_04",
+    "category": "cross_airline",
+    "query": "Can I cancel an Economy Plus ticket for a credit voucher?",
+    "airline_code": "BA",
+    "expected_chunks": [{"airline_code": "BA", "section_heading": "Changes and Refunds"}]
+  },
+  {
+    "id": "pol_ret_cross_05",
+    "category": "cross_airline",
+    "query": "How early does online check-in open before departure?",
+    "airline_code": "A3",
+    "expected_chunks": [{"airline_code": "A3", "section_heading": "Check-In Deadlines"}]
+  }
+]

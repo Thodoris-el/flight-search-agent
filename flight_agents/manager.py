@@ -16,6 +16,7 @@ from scripts.observability import event, logged_run
 
 from flight_agents.exact_query import create_exact_query_agent
 from flight_agents.hybrid_query import create_hybrid_query_agent
+from flight_agents.policy_qa import create_policy_qa_agent
 MAX_TURNS = 5
 
 
@@ -40,6 +41,14 @@ class HybridSearchToolInput(BaseModel):
     destination_description: str = Field(min_length=1, max_length=2000)
 
 
+class PolicySearchToolInput(BaseModel):
+    """Flat parameters for the airline policy QA specialist tool."""
+
+    model_config = ConfigDict(extra="forbid")
+    query: str = Field(min_length=1, max_length=1000)
+    airline_code: str = Field(default="", max_length=3)
+
+
 def build_exact_specialist_input(options) -> str:
     values = options["params"]
     return json.dumps({
@@ -61,6 +70,15 @@ def build_hybrid_specialist_input(options) -> str:
     })
 
 
+def build_policy_specialist_input(options) -> str:
+    values = options["params"]
+    airline_code = values.get("airline_code", "").strip().upper()
+    query = values["query"].strip()
+    if airline_code:
+        return f"[Airline: {airline_code}] {query}"
+    return query
+
+
 def create_manager_agent(
     *, api_base_url: str | None = None, model=None, specialist_model=None,
     http_client: httpx.AsyncClient | None = None, run_config: RunConfig | None = None, hooks=None,
@@ -70,6 +88,7 @@ def create_manager_agent(
     )
     exact = create_exact_query_agent(**specialist_options)
     hybrid = create_hybrid_query_agent(**specialist_options)
+    policy = create_policy_qa_agent(**specialist_options)
     return Agent(
         name="Flight search manager",
         instructions=(
@@ -96,7 +115,14 @@ def create_manager_agent(
             "exactly as returned, including their offset; do not infer or label a local time. If there "
             "are no offers, say so "
             "and ask whether the user wants to change criteria; do not change them yourself. "
-            "Search failures are not evidence of no matching flights."
+            "Search failures are not evidence of no matching flights. "
+            "For airline policy questions (baggage allowances, fare classes, change/refund rules, "
+            "check-in deadlines, or delay/disruption handling), call airline_policy_qa without asking "
+            "for flight departure or budget. Pass the specific IATA airline_code when known (or empty "
+            "string otherwise). For combined flight-and-policy requests, search flights first, then "
+            "call airline_policy_qa with the relevant airline code from the returned segments. Preserve "
+            "inline [AIRLINE_CODE:Section Heading] citations verbatim, never blend rules across airlines, "
+            "and preserve abstentions when policy information is unavailable."
         ),
         model=configured_model(model),
         hooks=TerminalAgentHooks(),
@@ -116,6 +142,14 @@ def create_manager_agent(
                 max_turns=MAX_TURNS, run_config=run_config, failure_error_function=None,
                 parameters=HybridSearchToolInput,
                 input_builder=build_hybrid_specialist_input,
+                hooks=hooks,
+            ),
+            policy.as_tool(
+                tool_name="airline_policy_qa",
+                tool_description="Answer airline policy questions (baggage, fares, refunds, changes, check-in, delays) using grounded citations.",
+                max_turns=MAX_TURNS, run_config=run_config, failure_error_function=None,
+                parameters=PolicySearchToolInput,
+                input_builder=build_policy_specialist_input,
                 hooks=hooks,
             ),
         ],

@@ -164,3 +164,50 @@ CREATE TABLE flight_segments (
 ALTER TABLE destinations
 ADD CONSTRAINT destinations_airport_unique
 UNIQUE (airport_id);
+
+
+-- ============================================================
+-- POLICY DOCUMENTS & CHUNKS (RAG)
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS policy_documents (
+    id BIGSERIAL PRIMARY KEY,
+
+    airline_code VARCHAR(3) NOT NULL
+        REFERENCES airlines(iata_code)
+        ON DELETE CASCADE,
+
+    source_path TEXT UNIQUE NOT NULL,
+    title TEXT NOT NULL,
+    content_hash VARCHAR(64) NOT NULL,
+    effective_date DATE,
+
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS policy_chunks (
+    id BIGSERIAL PRIMARY KEY,
+
+    document_id BIGINT NOT NULL
+        REFERENCES policy_documents(id)
+        ON DELETE CASCADE,
+
+    airline_code VARCHAR(3) NOT NULL
+        REFERENCES airlines(iata_code)
+        ON DELETE CASCADE,
+
+    section_heading TEXT NOT NULL,
+    chunk_index INTEGER NOT NULL
+        CHECK (chunk_index >= 0),
+
+    content TEXT NOT NULL,
+    content_hash VARCHAR(64) NOT NULL,
+    effective_date DATE,
+
+    embedding VECTOR(384),
+
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
+    UNIQUE (document_id, chunk_index)
+);

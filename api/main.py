@@ -5,15 +5,17 @@ from scripts.observability import event
 
 from fastapi import FastAPI
 
+from api.policy_routes import router as policy_router
 from api.routes import router
 
 
 app = FastAPI(
     title="Flight Search API",
     version="0.1.0",
-    description="Exact flight search and BM25/HNSW destination search with reciprocal rank fusion.",
+    description="Exact flight search, BM25/HNSW destination search with RRF, and airline policy RAG.",
 )
 app.include_router(router)
+app.include_router(policy_router)
 
 
 @app.get("/health", tags=["Health"], operation_id="health_check")

@@ -424,3 +424,70 @@ To recompute metrics offline from saved traces without calling PostgreSQL or the
 | edge_empty | 2 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |
 | multi_turn | 3 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |
 | **overall** | 17 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |
+
+## Airline Policy RAG
+
+Synthetic Markdown policy documents for all 7 seeded airlines (`A3`, `BA`, `AF`, `KL`, `LH`, `TK`, `IB`) live under `docs/policies/`. Each file carries a mock disclaimer, metadata (`Airline Code`, `Effective Date`), and structured `##` sections covering baggage, fares, changes/refunds, check-in deadlines, and disruptions.
+
+### Schema & Ingestion
+
+Fresh Docker volumes create `policy_documents` and `policy_chunks` (with `VECTOR(384)` and a cosine HNSW index) via `docker/init/002_schema.sql` and `003_indexes.sql`. For existing databases, `scripts.ingest_policies` runs idempotent `CREATE TABLE IF NOT EXISTS` / `CREATE INDEX IF NOT EXISTS` DDL automatically without touching flight offers.
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.ingest_policies
+```
+
+Re-running skips unchanged files via SHA-256 `content_hash`. Pass `--force` to force re-embedding.
+
+### API & Reranking Trade-Offs
+
+`POST /policies/search` (`operation_id="search_airline_policies"`) runs synchronous full-corpus BM25 + filtered pgvector HNSW + RRF in FastAPI's worker threadpool (returning HTTP 503 on database failures).
+
+Set `POLICY_RERANK_ENABLED=true` to enable lazy-loaded CrossEncoder reranking (`cross-encoder/ms-marco-MiniLM-L6-v2`) over the top candidate pool (`POLICY_RERANK_CANDIDATES`, default `15`) with relevance floors `POLICY_MIN_RERANK_SCORE` (default `-2.0`) and `POLICY_MIN_RRF_SCORE` (default `0.015`).
+
+- **Latency trade-off:** `ms-marco-MiniLM-L6-v2` adds noticeable per-query CPU latency (typically a few hundred ms to >1s depending on CPU and candidate count) in exchange for higher precision on nuanced cross-airline clauses. Keep it disabled when low latency is critical.
+- **Multilingual upgrade path:** For non-English queries, swap the reranker for a multilingual cross-encoder (e.g., `BAAI/bge-reranker-v2-m3` or `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`) and a multilingual embedding model.
+
+### Sample Combined Transcript
+
+```text
+You: Find the cheapest flight from Athens to London under 300 EUR.
+Assistant: The cheapest option is Aegean Airlines flight A3600 (ATH -> LHR) for EUR 120.00.
+
+You: What is that airline's Economy cabin baggage allowance?
+Assistant: On Aegean Airlines, Economy passengers may bring one cabin bag up to 8 kg (56x45x25 cm) plus one small personal item [A3:Cabin Baggage].
+```
+
+### Policy RAG Evals
+
+```powershell
+# Deterministic retrieval eval (zero LLM calls)
+.\.venv\Scripts\python.exe -m evals.eval_policy_retrieval --output evals/policy_retrieval_results.json
+.\.venv\Scripts\python.exe -m evals.eval_policy_retrieval --with-rerank --output evals/policy_retrieval_rerank_results.json
+
+# Live policy RAG agent eval (requires running API + LLM key)
+.\.venv\Scripts\python.exe -m evals.eval_policy_rag --delay-seconds 6.5 --output evals/policy_rag_results.json
+
+# Offline recomputation from saved traces
+.\.venv\Scripts\python.exe -m evals.eval_policy_retrieval --from-results evals/policy_retrieval_results.json
+.\.venv\Scripts\python.exe -m evals.eval_policy_rag --from-results evals/policy_rag_results.json
+```
+
+#### Policy Retrieval Eval (Pending run)
+
+| Category | Cases | BM25 H@1 | BM25 H@5 | BM25 MRR | BM25 ms | HNSW H@1 | HNSW H@5 | HNSW MRR | HNSW ms | RRF H@1 | RRF H@5 | RRF MRR | RRF ms |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| exact_clause | 5 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |
+| semantic | 5 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |
+| cross_airline | 5 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |
+| **overall** | 15 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |
+
+#### Policy RAG Agent Eval (Pending run)
+
+| Category | Cases | Routing | Airline Filter | Citations | Abstention | Median Latency | p95 Latency | Tokens | Requests | Errors |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| direct_policy | 5 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |
+| cross_airline | 3 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |
+| multi_turn_combined | 3 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |
+| abstention | 4 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |
+| **overall** | 15 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |

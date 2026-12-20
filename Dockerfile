@@ -18,6 +18,8 @@ COPY services ./services
 COPY flight_agents ./flight_agents
 COPY scripts ./scripts
 COPY docker ./docker
+COPY docs ./docs
+COPY evals ./evals
 COPY tests ./tests
 
 RUN useradd --create-home --shell /bin/sh app \

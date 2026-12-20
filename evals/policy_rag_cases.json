@@ -1,0 +1,197 @@
+[
+  {
+    "id": "pol_rag_dir_01",
+    "category": "direct_policy",
+    "turns": [
+      {
+        "message": "What is Aegean Airlines' Economy cabin baggage weight limit?",
+        "expected_tools": ["airline_policy_qa"],
+        "expected_airline_code": "A3",
+        "require_citations": true
+      }
+    ]
+  },
+  {
+    "id": "pol_rag_dir_02",
+    "category": "direct_policy",
+    "turns": [
+      {
+        "message": "How much does British Airways charge online for adding a 23 kg checked bag on Economy Basic?",
+        "expected_tools": ["airline_policy_qa"],
+        "expected_airline_code": "BA",
+        "require_citations": true
+      }
+    ]
+  },
+  {
+    "id": "pol_rag_dir_03",
+    "category": "direct_policy",
+    "turns": [
+      {
+        "message": "When do Lufthansa check-in counters close for European flights?",
+        "expected_tools": ["airline_policy_qa"],
+        "expected_airline_code": "LH",
+        "require_citations": true
+      }
+    ]
+  },
+  {
+    "id": "pol_rag_dir_04",
+    "category": "direct_policy",
+    "turns": [
+      {
+        "message": "What happens if my Turkish Airlines flight is delayed 6 hours or more at Istanbul Airport?",
+        "expected_tools": ["airline_policy_qa"],
+        "expected_airline_code": "TK",
+        "require_citations": true
+      }
+    ]
+  },
+  {
+    "id": "pol_rag_dir_05",
+    "category": "direct_policy",
+    "turns": [
+      {
+        "message": "What are Iberia's refund rules for Comfort fares?",
+        "expected_tools": ["airline_policy_qa"],
+        "expected_airline_code": "IB",
+        "require_citations": true
+      }
+    ]
+  },
+  {
+    "id": "pol_rag_cross_01",
+    "category": "cross_airline",
+    "turns": [
+      {
+        "message": "What is KLM's Economy Light change fee? Make sure not to confuse it with Air France.",
+        "expected_tools": ["airline_policy_qa"],
+        "expected_airline_code": "KL",
+        "require_citations": true
+      }
+    ]
+  },
+  {
+    "id": "pol_rag_cross_02",
+    "category": "cross_airline",
+    "turns": [
+      {
+        "message": "What is Air France's combined Economy cabin baggage weight limit? Do not cite KLM.",
+        "expected_tools": ["airline_policy_qa"],
+        "expected_airline_code": "AF",
+        "require_citations": true
+      }
+    ]
+  },
+  {
+    "id": "pol_rag_cross_03",
+    "category": "cross_airline",
+    "turns": [
+      {
+        "message": "What is the checked baggage allowance on Turkish Airlines EcoFly vs ExtraFly?",
+        "expected_tools": ["airline_policy_qa"],
+        "expected_airline_code": "TK",
+        "require_citations": true
+      }
+    ]
+  },
+  {
+    "id": "pol_rag_multi_01",
+    "category": "multi_turn_combined",
+    "turns": [
+      {
+        "message": "Find the cheapest flight from Athens to London under 300 EUR.",
+        "expected_tools": ["exact_flight_search"],
+        "require_citations": false
+      },
+      {
+        "message": "What is the Economy cabin baggage policy for the airline on the cheapest option?",
+        "expected_tools": ["airline_policy_qa"],
+        "airline_from_previous_offers": true,
+        "require_citations": true
+      }
+    ]
+  },
+  {
+    "id": "pol_rag_multi_02",
+    "category": "multi_turn_combined",
+    "turns": [
+      {
+        "message": "Find flights from LHR to CDG up to 400 EUR.",
+        "expected_tools": ["exact_flight_search"],
+        "require_citations": false
+      },
+      {
+        "message": "What are that airline's change and refund rules for its most flexible Economy fare?",
+        "expected_tools": ["airline_policy_qa"],
+        "airline_from_previous_offers": true,
+        "require_citations": true
+      }
+    ]
+  },
+  {
+    "id": "pol_rag_multi_03",
+    "category": "multi_turn_combined",
+    "turns": [
+      {
+        "message": "Search for a warm Mediterranean island flight from Athens up to 500 EUR.",
+        "expected_tools": ["hybrid_flight_search"],
+        "require_citations": false
+      },
+      {
+        "message": "How early does online check-in open for the top result's airline?",
+        "expected_tools": ["airline_policy_qa"],
+        "airline_from_previous_offers": true,
+        "require_citations": true
+      }
+    ]
+  },
+  {
+    "id": "pol_rag_abs_01",
+    "category": "abstention",
+    "turns": [
+      {
+        "message": "What is Delta Air Lines' (DL) checked baggage fee for Economy Basic?",
+        "expected_tools": ["airline_policy_qa"],
+        "expected_airline_code": "DL",
+        "expect_abstention": true
+      }
+    ]
+  },
+  {
+    "id": "pol_rag_abs_02",
+    "category": "abstention",
+    "turns": [
+      {
+        "message": "What are Emirates' (EK) cabin baggage dimensions?",
+        "expected_tools": ["airline_policy_qa"],
+        "expected_airline_code": "EK",
+        "expect_abstention": true
+      }
+    ]
+  },
+  {
+    "id": "pol_rag_abs_03",
+    "category": "abstention",
+    "turns": [
+      {
+        "message": "What is Aegean Airlines' (A3) fee for transporting a pet dog in the cargo hold?",
+        "expected_tools": ["airline_policy_qa"],
+        "expected_airline_code": "A3",
+        "expect_abstention": true
+      }
+    ]
+  },
+  {
+    "id": "pol_rag_abs_04",
+    "category": "abstention",
+    "turns": [
+      {
+        "message": "What is Lufthansa's (LH) unaccompanied minor escort fee for international flights?",
+        "expected_tools": ["airline_policy_qa"],
+        "expected_airline_code": "LH",
+        "expect_abstention": true
+      }
+    ]
+  }
+]

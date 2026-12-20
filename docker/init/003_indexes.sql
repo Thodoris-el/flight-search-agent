@@ -74,3 +74,21 @@ CREATE INDEX idx_segments_itinerary_order
         itinerary_id,
         segment_order
     );
+
+
+-- ============================================================
+-- POLICY DOCUMENTS & CHUNKS
+-- ============================================================
+
+CREATE INDEX IF NOT EXISTS idx_policy_documents_airline_code
+    ON policy_documents (airline_code);
+
+CREATE INDEX IF NOT EXISTS idx_policy_chunks_document_id
+    ON policy_chunks (document_id);
+
+CREATE INDEX IF NOT EXISTS idx_policy_chunks_airline_code
+    ON policy_chunks (airline_code);
+
+CREATE INDEX IF NOT EXISTS idx_policy_chunks_embedding
+    ON policy_chunks
+    USING hnsw (embedding vector_cosine_ops);
