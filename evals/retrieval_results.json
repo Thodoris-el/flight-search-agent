@@ -1,0 +1,993 @@
+{
+  "seed_command": ".\\.venv\\Scripts\\python.exe -m scripts.seed --count 1000 --seed 42 --start-date 2026-10-04 --round-trip-ratio 0.5",
+  "summary": {
+    "categories": {
+      "lexical": {
+        "count": 5,
+        "methods": {
+          "bm25": {
+            "hit_at_1": 1.0,
+            "hit_at_3": 1.0,
+            "mrr": 1.0
+          },
+          "hnsw": {
+            "hit_at_1": 1.0,
+            "hit_at_3": 1.0,
+            "mrr": 1.0
+          },
+          "hybrid_rrf": {
+            "hit_at_1": 1.0,
+            "hit_at_3": 1.0,
+            "mrr": 1.0
+          }
+        }
+      },
+      "semantic": {
+        "count": 5,
+        "methods": {
+          "bm25": {
+            "hit_at_1": 0.4,
+            "hit_at_3": 0.4,
+            "mrr": 0.5033
+          },
+          "hnsw": {
+            "hit_at_1": 0.8,
+            "hit_at_3": 1.0,
+            "mrr": 0.9
+          },
+          "hybrid_rrf": {
+            "hit_at_1": 0.6,
+            "hit_at_3": 0.8,
+            "mrr": 0.7333
+          }
+        }
+      },
+      "mixed": {
+        "count": 5,
+        "methods": {
+          "bm25": {
+            "hit_at_1": 1.0,
+            "hit_at_3": 1.0,
+            "mrr": 1.0
+          },
+          "hnsw": {
+            "hit_at_1": 1.0,
+            "hit_at_3": 1.0,
+            "mrr": 1.0
+          },
+          "hybrid_rrf": {
+            "hit_at_1": 1.0,
+            "hit_at_3": 1.0,
+            "mrr": 1.0
+          }
+        }
+      }
+    },
+    "overall": {
+      "count": 15,
+      "methods": {
+        "bm25": {
+          "hit_at_1": 0.8,
+          "hit_at_3": 0.8,
+          "mrr": 0.8344
+        },
+        "hnsw": {
+          "hit_at_1": 0.9333,
+          "hit_at_3": 1.0,
+          "mrr": 0.9667
+        },
+        "hybrid_rrf": {
+          "hit_at_1": 0.8667,
+          "hit_at_3": 0.9333,
+          "mrr": 0.9111
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "ret_lex_01",
+      "category": "lexical",
+      "query": "canals cycling walkable",
+      "expected_airports": [
+        "AMS"
+      ],
+      "rankings": {
+        "bm25": [
+          "AMS"
+        ],
+        "hnsw": [
+          "AMS",
+          "FCO",
+          "HND",
+          "MLA",
+          "JFK",
+          "BCN",
+          "ATH",
+          "CDG",
+          "BER",
+          "IST"
+        ],
+        "hybrid_rrf": [
+          "AMS",
+          "FCO",
+          "HND",
+          "MLA",
+          "JFK",
+          "BCN",
+          "ATH",
+          "CDG",
+          "BER",
+          "IST"
+        ]
+      },
+      "scores": {
+        "bm25": {
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "rr": 1.0
+        },
+        "hnsw": {
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "rr": 1.0
+        },
+        "hybrid_rrf": {
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "rr": 1.0
+        }
+      }
+    },
+    {
+      "id": "ret_lex_02",
+      "category": "lexical",
+      "query": "skyscrapers Broadway energetic",
+      "expected_airports": [
+        "JFK"
+      ],
+      "rankings": {
+        "bm25": [
+          "JFK"
+        ],
+        "hnsw": [
+          "JFK",
+          "BER",
+          "CDG",
+          "HND",
+          "AMS",
+          "BCN",
+          "FCO",
+          "IST",
+          "ATH",
+          "MLA"
+        ],
+        "hybrid_rrf": [
+          "JFK",
+          "BER",
+          "CDG",
+          "HND",
+          "AMS",
+          "BCN",
+          "FCO",
+          "IST",
+          "ATH",
+          "MLA"
+        ]
+      },
+      "scores": {
+        "bm25": {
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "rr": 1.0
+        },
+        "hnsw": {
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "rr": 1.0
+        },
+        "hybrid_rrf": {
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "rr": 1.0
+        }
+      }
+    },
+    {
+      "id": "ret_lex_03",
+      "category": "lexical",
+      "query": "mosques Turkish cuisine markets",
+      "expected_airports": [
+        "IST"
+      ],
+      "rankings": {
+        "bm25": [
+          "IST",
+          "FCO",
+          "ATH"
+        ],
+        "hnsw": [
+          "IST",
+          "FCO",
+          "MLA",
+          "BCN",
+          "BER",
+          "ATH",
+          "CDG",
+          "JFK",
+          "AMS",
+          "HND"
+        ],
+        "hybrid_rrf": [
+          "IST",
+          "FCO",
+          "ATH",
+          "MLA",
+          "BCN",
+          "BER",
+          "CDG",
+          "JFK",
+          "AMS",
+          "HND"
+        ]
+      },
+      "scores": {
+        "bm25": {
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "rr": 1.0
+        },
+        "hnsw": {
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "rr": 1.0
+        },
+        "hybrid_rrf": {
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "rr": 1.0
+        }
+      }
+    },
+    {
+      "id": "ret_lex_04",
+      "category": "lexical",
+      "query": "Greek islands ancient landmarks",
+      "expected_airports": [
+        "ATH"
+      ],
+      "rankings": {
+        "bm25": [
+          "ATH",
+          "FCO"
+        ],
+        "hnsw": [
+          "ATH",
+          "MLA",
+          "FCO",
+          "AMS",
+          "IST",
+          "BCN",
+          "JFK",
+          "HND",
+          "CDG",
+          "BER"
+        ],
+        "hybrid_rrf": [
+          "ATH",
+          "FCO",
+          "MLA",
+          "AMS",
+          "IST",
+          "BCN",
+          "JFK",
+          "HND",
+          "CDG",
+          "BER"
+        ]
+      },
+      "scores": {
+        "bm25": {
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "rr": 1.0
+        },
+        "hnsw": {
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "rr": 1.0
+        },
+        "hybrid_rrf": {
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "rr": 1.0
+        }
+      }
+    },
+    {
+      "id": "ret_lex_05",
+      "category": "lexical",
+      "query": "alternative culture music creative capital",
+      "expected_airports": [
+        "BER"
+      ],
+      "rankings": {
+        "bm25": [
+          "BER",
+          "HND"
+        ],
+        "hnsw": [
+          "BER",
+          "HND",
+          "FCO",
+          "JFK",
+          "AMS",
+          "CDG",
+          "BCN",
+          "IST",
+          "MLA",
+          "ATH"
+        ],
+        "hybrid_rrf": [
+          "BER",
+          "HND",
+          "FCO",
+          "JFK",
+          "AMS",
+          "CDG",
+          "BCN",
+          "IST",
+          "MLA",
+          "ATH"
+        ]
+      },
+      "scores": {
+        "bm25": {
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "rr": 1.0
+        },
+        "hnsw": {
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "rr": 1.0
+        },
+        "hybrid_rrf": {
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "rr": 1.0
+        }
+      }
+    },
+    {
+      "id": "ret_sem_01",
+      "category": "semantic",
+      "query": "high-tech Asian city with shrines and futuristic gadgets",
+      "expected_airports": [
+        "HND"
+      ],
+      "rankings": {
+        "bm25": [
+          "BCN",
+          "AMS",
+          "IST",
+          "ATH",
+          "MLA",
+          "FCO",
+          "CDG",
+          "JFK",
+          "BER",
+          "HND"
+        ],
+        "hnsw": [
+          "HND",
+          "IST",
+          "FCO",
+          "JFK",
+          "ATH",
+          "CDG",
+          "BER",
+          "AMS",
+          "BCN",
+          "MLA"
+        ],
+        "hybrid_rrf": [
+          "IST",
+          "FCO",
+          "ATH",
+          "BCN",
+          "AMS",
+          "HND",
+          "JFK",
+          "CDG",
+          "MLA",
+          "BER"
+        ]
+      },
+      "scores": {
+        "bm25": {
+          "hit_at_1": 0.0,
+          "hit_at_3": 0.0,
+          "rr": 0.1
+        },
+        "hnsw": {
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "rr": 1.0
+        },
+        "hybrid_rrf": {
+          "hit_at_1": 0.0,
+          "hit_at_3": 0.0,
+          "rr": 0.16666666666666666
+        }
+      }
+    },
+    {
+      "id": "ret_sem_02",
+      "category": "semantic",
+      "query": "biking along waterways and bridges in northern Europe",
+      "expected_airports": [
+        "AMS"
+      ],
+      "rankings": {
+        "bm25": [
+          "IST",
+          "BER",
+          "BCN",
+          "AMS",
+          "CDG",
+          "JFK",
+          "HND",
+          "FCO",
+          "MLA",
+          "ATH"
+        ],
+        "hnsw": [
+          "AMS",
+          "BCN",
+          "MLA",
+          "CDG",
+          "BER",
+          "ATH",
+          "FCO",
+          "IST",
+          "JFK",
+          "HND"
+        ],
+        "hybrid_rrf": [
+          "AMS",
+          "BCN",
+          "BER",
+          "IST",
+          "CDG",
+          "MLA",
+          "JFK",
+          "FCO",
+          "ATH",
+          "HND"
+        ]
+      },
+      "scores": {
+        "bm25": {
+          "hit_at_1": 0.0,
+          "hit_at_3": 0.0,
+          "rr": 0.25
+        },
+        "hnsw": {
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "rr": 1.0
+        },
+        "hybrid_rrf": {
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "rr": 1.0
+        }
+      }
+    },
+    {
+      "id": "ret_sem_03",
+      "category": "semantic",
+      "query": "sunny island getaway for ocean dips and coastal romance",
+      "expected_airports": [
+        "MLA"
+      ],
+      "rankings": {
+        "bm25": [
+          "MLA",
+          "BCN",
+          "BER",
+          "CDG",
+          "JFK",
+          "FCO",
+          "IST",
+          "AMS",
+          "HND",
+          "ATH"
+        ],
+        "hnsw": [
+          "MLA",
+          "BCN",
+          "ATH",
+          "JFK",
+          "CDG",
+          "FCO",
+          "HND",
+          "AMS",
+          "BER",
+          "IST"
+        ],
+        "hybrid_rrf": [
+          "MLA",
+          "BCN",
+          "CDG",
+          "JFK",
+          "BER",
+          "FCO",
+          "ATH",
+          "HND",
+          "AMS",
+          "IST"
+        ]
+      },
+      "scores": {
+        "bm25": {
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "rr": 1.0
+        },
+        "hnsw": {
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "rr": 1.0
+        },
+        "hybrid_rrf": {
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "rr": 1.0
+        }
+      }
+    },
+    {
+      "id": "ret_sem_04",
+      "category": "semantic",
+      "query": "live theater shows and towering downtown avenues in America",
+      "expected_airports": [
+        "JFK"
+      ],
+      "rankings": {
+        "bm25": [
+          "IST",
+          "BER",
+          "BCN",
+          "AMS",
+          "CDG",
+          "JFK",
+          "HND",
+          "FCO",
+          "MLA",
+          "ATH"
+        ],
+        "hnsw": [
+          "JFK",
+          "BER",
+          "HND",
+          "AMS",
+          "FCO",
+          "CDG",
+          "IST",
+          "BCN",
+          "ATH",
+          "MLA"
+        ],
+        "hybrid_rrf": [
+          "BER",
+          "JFK",
+          "IST",
+          "AMS",
+          "HND",
+          "BCN",
+          "CDG",
+          "FCO",
+          "ATH",
+          "MLA"
+        ]
+      },
+      "scores": {
+        "bm25": {
+          "hit_at_1": 0.0,
+          "hit_at_3": 0.0,
+          "rr": 0.16666666666666666
+        },
+        "hnsw": {
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "rr": 1.0
+        },
+        "hybrid_rrf": {
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "rr": 0.5
+        }
+      }
+    },
+    {
+      "id": "ret_sem_05",
+      "category": "semantic",
+      "query": "gourmet gastronomy, fashion boutiques, and classic art galleries",
+      "expected_airports": [
+        "CDG"
+      ],
+      "rankings": {
+        "bm25": [
+          "CDG",
+          "IST",
+          "BER",
+          "BCN",
+          "AMS",
+          "JFK",
+          "HND",
+          "FCO",
+          "MLA",
+          "ATH"
+        ],
+        "hnsw": [
+          "BER",
+          "CDG",
+          "FCO",
+          "JFK",
+          "AMS",
+          "HND",
+          "IST",
+          "MLA",
+          "BCN",
+          "ATH"
+        ],
+        "hybrid_rrf": [
+          "CDG",
+          "BER",
+          "IST",
+          "JFK",
+          "AMS",
+          "FCO",
+          "BCN",
+          "HND",
+          "MLA",
+          "ATH"
+        ]
+      },
+      "scores": {
+        "bm25": {
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "rr": 1.0
+        },
+        "hnsw": {
+          "hit_at_1": 0.0,
+          "hit_at_3": 1.0,
+          "rr": 0.5
+        },
+        "hybrid_rrf": {
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "rr": 1.0
+        }
+      }
+    },
+    {
+      "id": "ret_mix_01",
+      "category": "mixed",
+      "query": "Italian pasta and ruins for a romantic weekend",
+      "expected_airports": [
+        "FCO"
+      ],
+      "rankings": {
+        "bm25": [
+          "FCO",
+          "CDG",
+          "MLA",
+          "BER",
+          "JFK",
+          "IST",
+          "BCN",
+          "AMS",
+          "HND",
+          "ATH"
+        ],
+        "hnsw": [
+          "FCO",
+          "CDG",
+          "MLA",
+          "BCN",
+          "BER",
+          "ATH",
+          "HND",
+          "IST",
+          "JFK",
+          "AMS"
+        ],
+        "hybrid_rrf": [
+          "FCO",
+          "CDG",
+          "MLA",
+          "BER",
+          "BCN",
+          "JFK",
+          "IST",
+          "ATH",
+          "HND",
+          "AMS"
+        ]
+      },
+      "scores": {
+        "bm25": {
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "rr": 1.0
+        },
+        "hnsw": {
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "rr": 1.0
+        },
+        "hybrid_rrf": {
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "rr": 1.0
+        }
+      }
+    },
+    {
+      "id": "ret_mix_02",
+      "category": "mixed",
+      "query": "Spain seaside holiday with tapas and vibrant evening scene",
+      "expected_airports": [
+        "BCN"
+      ],
+      "rankings": {
+        "bm25": [
+          "BCN",
+          "MLA",
+          "AMS",
+          "IST",
+          "ATH",
+          "BER",
+          "CDG",
+          "JFK",
+          "HND",
+          "FCO"
+        ],
+        "hnsw": [
+          "BCN",
+          "MLA",
+          "CDG",
+          "BER",
+          "AMS",
+          "FCO",
+          "ATH",
+          "JFK",
+          "IST",
+          "HND"
+        ],
+        "hybrid_rrf": [
+          "BCN",
+          "MLA",
+          "AMS",
+          "CDG",
+          "BER",
+          "ATH",
+          "IST",
+          "FCO",
+          "JFK",
+          "HND"
+        ]
+      },
+      "scores": {
+        "bm25": {
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "rr": 1.0
+        },
+        "hnsw": {
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "rr": 1.0
+        },
+        "hybrid_rrf": {
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "rr": 1.0
+        }
+      }
+    },
+    {
+      "id": "ret_mix_03",
+      "category": "mixed",
+      "query": "France luxury cuisine and gallery visits",
+      "expected_airports": [
+        "CDG"
+      ],
+      "rankings": {
+        "bm25": [
+          "CDG",
+          "FCO",
+          "IST",
+          "ATH",
+          "BER",
+          "BCN",
+          "AMS",
+          "JFK",
+          "HND",
+          "MLA"
+        ],
+        "hnsw": [
+          "CDG",
+          "FCO",
+          "BER",
+          "MLA",
+          "BCN",
+          "AMS",
+          "JFK",
+          "ATH",
+          "IST",
+          "HND"
+        ],
+        "hybrid_rrf": [
+          "CDG",
+          "FCO",
+          "BER",
+          "BCN",
+          "IST",
+          "ATH",
+          "AMS",
+          "MLA",
+          "JFK",
+          "HND"
+        ]
+      },
+      "scores": {
+        "bm25": {
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "rr": 1.0
+        },
+        "hnsw": {
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "rr": 1.0
+        },
+        "hybrid_rrf": {
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "rr": 1.0
+        }
+      }
+    },
+    {
+      "id": "ret_mix_04",
+      "category": "mixed",
+      "query": "Germany underground clubbing and Cold War heritage",
+      "expected_airports": [
+        "BER"
+      ],
+      "rankings": {
+        "bm25": [
+          "BER",
+          "IST",
+          "BCN",
+          "AMS",
+          "CDG",
+          "JFK",
+          "HND",
+          "FCO",
+          "MLA",
+          "ATH"
+        ],
+        "hnsw": [
+          "BER",
+          "AMS",
+          "FCO",
+          "HND",
+          "CDG",
+          "IST",
+          "JFK",
+          "BCN",
+          "MLA",
+          "ATH"
+        ],
+        "hybrid_rrf": [
+          "BER",
+          "AMS",
+          "IST",
+          "CDG",
+          "FCO",
+          "BCN",
+          "HND",
+          "JFK",
+          "MLA",
+          "ATH"
+        ]
+      },
+      "scores": {
+        "bm25": {
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "rr": 1.0
+        },
+        "hnsw": {
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "rr": 1.0
+        },
+        "hybrid_rrf": {
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "rr": 1.0
+        }
+      }
+    },
+    {
+      "id": "ret_mix_05",
+      "category": "mixed",
+      "query": "crossroads of Europe and Asia with bazaars and Bosphorus views",
+      "expected_airports": [
+        "IST"
+      ],
+      "rankings": {
+        "bm25": [
+          "IST",
+          "BCN",
+          "AMS",
+          "MLA",
+          "ATH",
+          "BER",
+          "CDG",
+          "JFK",
+          "HND",
+          "FCO"
+        ],
+        "hnsw": [
+          "IST",
+          "BER",
+          "CDG",
+          "FCO",
+          "AMS",
+          "HND",
+          "ATH",
+          "BCN",
+          "JFK",
+          "MLA"
+        ],
+        "hybrid_rrf": [
+          "IST",
+          "BER",
+          "AMS",
+          "BCN",
+          "CDG",
+          "ATH",
+          "FCO",
+          "MLA",
+          "HND",
+          "JFK"
+        ]
+      },
+      "scores": {
+        "bm25": {
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "rr": 1.0
+        },
+        "hnsw": {
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "rr": 1.0
+        },
+        "hybrid_rrf": {
+          "hit_at_1": 1.0,
+          "hit_at_3": 1.0,
+          "rr": 1.0
+        }
+      }
+    }
+  ]
+}

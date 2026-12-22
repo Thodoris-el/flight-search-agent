@@ -1,0 +1,1553 @@
+{
+  "methods": [
+    "bm25",
+    "hnsw",
+    "hybrid_rrf"
+  ],
+  "summary": {
+    "methods": [
+      "bm25",
+      "hnsw",
+      "hybrid_rrf"
+    ],
+    "categories": {
+      "exact_clause": {
+        "count": 5,
+        "methods": {
+          "bm25": {
+            "hit_at_1": 0.8,
+            "hit_at_5": 1.0,
+            "mrr": 0.8667,
+            "mean_latency_ms": 3.59
+          },
+          "hnsw": {
+            "hit_at_1": 1.0,
+            "hit_at_5": 1.0,
+            "mrr": 1.0,
+            "mean_latency_ms": 31.2
+          },
+          "hybrid_rrf": {
+            "hit_at_1": 0.8,
+            "hit_at_5": 1.0,
+            "mrr": 0.9,
+            "mean_latency_ms": 34.86
+          }
+        }
+      },
+      "semantic": {
+        "count": 5,
+        "methods": {
+          "bm25": {
+            "hit_at_1": 0.6,
+            "hit_at_5": 1.0,
+            "mrr": 0.8,
+            "mean_latency_ms": 2.09
+          },
+          "hnsw": {
+            "hit_at_1": 1.0,
+            "hit_at_5": 1.0,
+            "mrr": 1.0,
+            "mean_latency_ms": 26.74
+          },
+          "hybrid_rrf": {
+            "hit_at_1": 1.0,
+            "hit_at_5": 1.0,
+            "mrr": 1.0,
+            "mean_latency_ms": 28.9
+          }
+        }
+      },
+      "cross_airline": {
+        "count": 5,
+        "methods": {
+          "bm25": {
+            "hit_at_1": 1.0,
+            "hit_at_5": 1.0,
+            "mrr": 1.0,
+            "mean_latency_ms": 1.89
+          },
+          "hnsw": {
+            "hit_at_1": 0.8,
+            "hit_at_5": 1.0,
+            "mrr": 0.9,
+            "mean_latency_ms": 23.49
+          },
+          "hybrid_rrf": {
+            "hit_at_1": 1.0,
+            "hit_at_5": 1.0,
+            "mrr": 1.0,
+            "mean_latency_ms": 25.43
+          }
+        }
+      }
+    },
+    "overall": {
+      "count": 15,
+      "methods": {
+        "bm25": {
+          "hit_at_1": 0.8,
+          "hit_at_5": 1.0,
+          "mrr": 0.8889,
+          "mean_latency_ms": 2.52
+        },
+        "hnsw": {
+          "hit_at_1": 0.9333,
+          "hit_at_5": 1.0,
+          "mrr": 0.9667,
+          "mean_latency_ms": 27.14
+        },
+        "hybrid_rrf": {
+          "hit_at_1": 0.9333,
+          "hit_at_5": 1.0,
+          "mrr": 0.9667,
+          "mean_latency_ms": 29.73
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "pol_ret_exact_01",
+      "category": "exact_clause",
+      "query": "Aegean ComfortFlex refund fee €45",
+      "airline_code": "A3",
+      "expected_chunks": [
+        {
+          "airline_code": "A3",
+          "section_heading": "Changes and Refunds"
+        }
+      ],
+      "rankings": {
+        "bm25": [
+          {
+            "airline_code": "A3",
+            "section_heading": "Changes and Refunds"
+          },
+          {
+            "airline_code": "A3",
+            "section_heading": "Fare Classes"
+          },
+          {
+            "airline_code": "A3",
+            "section_heading": "Delays and Disruptions"
+          },
+          {
+            "airline_code": "A3",
+            "section_heading": "Checked Baggage"
+          },
+          {
+            "airline_code": "A3",
+            "section_heading": "Cabin Baggage"
+          }
+        ],
+        "hnsw": [
+          {
+            "airline_code": "A3",
+            "section_heading": "Changes and Refunds"
+          },
+          {
+            "airline_code": "A3",
+            "section_heading": "Checked Baggage"
+          },
+          {
+            "airline_code": "A3",
+            "section_heading": "Fare Classes"
+          },
+          {
+            "airline_code": "A3",
+            "section_heading": "Delays and Disruptions"
+          },
+          {
+            "airline_code": "A3",
+            "section_heading": "Cabin Baggage"
+          },
+          {
+            "airline_code": "A3",
+            "section_heading": "Check-In Deadlines"
+          }
+        ],
+        "hybrid_rrf": [
+          {
+            "airline_code": "A3",
+            "section_heading": "Changes and Refunds"
+          },
+          {
+            "airline_code": "A3",
+            "section_heading": "Fare Classes"
+          },
+          {
+            "airline_code": "A3",
+            "section_heading": "Checked Baggage"
+          },
+          {
+            "airline_code": "A3",
+            "section_heading": "Delays and Disruptions"
+          },
+          {
+            "airline_code": "A3",
+            "section_heading": "Cabin Baggage"
+          }
+        ]
+      },
+      "latencies_ms": {
+        "bm25": 8.31,
+        "hnsw": 42.37,
+        "hybrid_rrf": 50.74
+      },
+      "scores": {
+        "bm25": {
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "rr": 1.0,
+          "latency_ms": 8.31
+        },
+        "hnsw": {
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "rr": 1.0,
+          "latency_ms": 42.37
+        },
+        "hybrid_rrf": {
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "rr": 1.0,
+          "latency_ms": 50.74
+        }
+      }
+    },
+    {
+      "id": "pol_ret_exact_02",
+      "category": "exact_clause",
+      "query": "British Airways Club Business two 32 kg cabin 23 kg",
+      "airline_code": "BA",
+      "expected_chunks": [
+        {
+          "airline_code": "BA",
+          "section_heading": "Cabin Baggage"
+        }
+      ],
+      "rankings": {
+        "bm25": [
+          {
+            "airline_code": "BA",
+            "section_heading": "Fare Classes"
+          },
+          {
+            "airline_code": "BA",
+            "section_heading": "Checked Baggage"
+          },
+          {
+            "airline_code": "BA",
+            "section_heading": "Cabin Baggage"
+          },
+          {
+            "airline_code": "BA",
+            "section_heading": "Delays and Disruptions"
+          },
+          {
+            "airline_code": "BA",
+            "section_heading": "Changes and Refunds"
+          }
+        ],
+        "hnsw": [
+          {
+            "airline_code": "BA",
+            "section_heading": "Cabin Baggage"
+          },
+          {
+            "airline_code": "BA",
+            "section_heading": "Fare Classes"
+          },
+          {
+            "airline_code": "BA",
+            "section_heading": "Checked Baggage"
+          },
+          {
+            "airline_code": "BA",
+            "section_heading": "Changes and Refunds"
+          },
+          {
+            "airline_code": "BA",
+            "section_heading": "Delays and Disruptions"
+          },
+          {
+            "airline_code": "BA",
+            "section_heading": "Check-In Deadlines"
+          }
+        ],
+        "hybrid_rrf": [
+          {
+            "airline_code": "BA",
+            "section_heading": "Fare Classes"
+          },
+          {
+            "airline_code": "BA",
+            "section_heading": "Cabin Baggage"
+          },
+          {
+            "airline_code": "BA",
+            "section_heading": "Checked Baggage"
+          },
+          {
+            "airline_code": "BA",
+            "section_heading": "Changes and Refunds"
+          },
+          {
+            "airline_code": "BA",
+            "section_heading": "Delays and Disruptions"
+          }
+        ]
+      },
+      "latencies_ms": {
+        "bm25": 2.4,
+        "hnsw": 30.74,
+        "hybrid_rrf": 33.22
+      },
+      "scores": {
+        "bm25": {
+          "hit_at_1": 0.0,
+          "hit_at_5": 1.0,
+          "rr": 0.3333333333333333,
+          "latency_ms": 2.4
+        },
+        "hnsw": {
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "rr": 1.0,
+          "latency_ms": 30.74
+        },
+        "hybrid_rrf": {
+          "hit_at_1": 0.0,
+          "hit_at_5": 1.0,
+          "rr": 0.5,
+          "latency_ms": 33.22
+        }
+      }
+    },
+    {
+      "id": "pol_ret_exact_03",
+      "category": "exact_clause",
+      "query": "Turkish Airlines EcoFly 15 kg ExtraFly 20 kg PrimeFly 23 kg",
+      "airline_code": "TK",
+      "expected_chunks": [
+        {
+          "airline_code": "TK",
+          "section_heading": "Checked Baggage"
+        }
+      ],
+      "rankings": {
+        "bm25": [
+          {
+            "airline_code": "TK",
+            "section_heading": "Checked Baggage"
+          },
+          {
+            "airline_code": "TK",
+            "section_heading": "Fare Classes"
+          },
+          {
+            "airline_code": "TK",
+            "section_heading": "Changes and Refunds"
+          },
+          {
+            "airline_code": "TK",
+            "section_heading": "Check-In Deadlines"
+          },
+          {
+            "airline_code": "TK",
+            "section_heading": "Cabin Baggage"
+          }
+        ],
+        "hnsw": [
+          {
+            "airline_code": "TK",
+            "section_heading": "Checked Baggage"
+          },
+          {
+            "airline_code": "TK",
+            "section_heading": "Fare Classes"
+          },
+          {
+            "airline_code": "TK",
+            "section_heading": "Changes and Refunds"
+          },
+          {
+            "airline_code": "TK",
+            "section_heading": "Cabin Baggage"
+          },
+          {
+            "airline_code": "TK",
+            "section_heading": "Delays and Disruptions"
+          },
+          {
+            "airline_code": "TK",
+            "section_heading": "Check-In Deadlines"
+          }
+        ],
+        "hybrid_rrf": [
+          {
+            "airline_code": "TK",
+            "section_heading": "Checked Baggage"
+          },
+          {
+            "airline_code": "TK",
+            "section_heading": "Fare Classes"
+          },
+          {
+            "airline_code": "TK",
+            "section_heading": "Changes and Refunds"
+          },
+          {
+            "airline_code": "TK",
+            "section_heading": "Cabin Baggage"
+          },
+          {
+            "airline_code": "TK",
+            "section_heading": "Check-In Deadlines"
+          }
+        ]
+      },
+      "latencies_ms": {
+        "bm25": 2.48,
+        "hnsw": 31.87,
+        "hybrid_rrf": 34.42
+      },
+      "scores": {
+        "bm25": {
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "rr": 1.0,
+          "latency_ms": 2.48
+        },
+        "hnsw": {
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "rr": 1.0,
+          "latency_ms": 31.87
+        },
+        "hybrid_rrf": {
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "rr": 1.0,
+          "latency_ms": 34.42
+        }
+      }
+    },
+    {
+      "id": "pol_ret_exact_04",
+      "category": "exact_clause",
+      "query": "Lufthansa Deutsche Bahn rail voucher domestic German delay 3 hours",
+      "airline_code": "LH",
+      "expected_chunks": [
+        {
+          "airline_code": "LH",
+          "section_heading": "Delays and Disruptions"
+        }
+      ],
+      "rankings": {
+        "bm25": [
+          {
+            "airline_code": "LH",
+            "section_heading": "Delays and Disruptions"
+          },
+          {
+            "airline_code": "LH",
+            "section_heading": "Fare Classes"
+          },
+          {
+            "airline_code": "LH",
+            "section_heading": "Check-In Deadlines"
+          },
+          {
+            "airline_code": "LH",
+            "section_heading": "Changes and Refunds"
+          }
+        ],
+        "hnsw": [
+          {
+            "airline_code": "LH",
+            "section_heading": "Delays and Disruptions"
+          },
+          {
+            "airline_code": "LH",
+            "section_heading": "Check-In Deadlines"
+          },
+          {
+            "airline_code": "LH",
+            "section_heading": "Fare Classes"
+          },
+          {
+            "airline_code": "LH",
+            "section_heading": "Changes and Refunds"
+          },
+          {
+            "airline_code": "LH",
+            "section_heading": "Cabin Baggage"
+          },
+          {
+            "airline_code": "LH",
+            "section_heading": "Checked Baggage"
+          }
+        ],
+        "hybrid_rrf": [
+          {
+            "airline_code": "LH",
+            "section_heading": "Delays and Disruptions"
+          },
+          {
+            "airline_code": "LH",
+            "section_heading": "Fare Classes"
+          },
+          {
+            "airline_code": "LH",
+            "section_heading": "Check-In Deadlines"
+          },
+          {
+            "airline_code": "LH",
+            "section_heading": "Changes and Refunds"
+          }
+        ]
+      },
+      "latencies_ms": {
+        "bm25": 2.6,
+        "hnsw": 24.36,
+        "hybrid_rrf": 27.05
+      },
+      "scores": {
+        "bm25": {
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "rr": 1.0,
+          "latency_ms": 2.6
+        },
+        "hnsw": {
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "rr": 1.0,
+          "latency_ms": 24.36
+        },
+        "hybrid_rrf": {
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "rr": 1.0,
+          "latency_ms": 27.05
+        }
+      }
+    },
+    {
+      "id": "pol_ret_exact_05",
+      "category": "exact_clause",
+      "query": "KLM Schiphol bag drop Schengen 40 minutes non-Schengen 60 minutes",
+      "airline_code": "KL",
+      "expected_chunks": [
+        {
+          "airline_code": "KL",
+          "section_heading": "Check-In Deadlines"
+        }
+      ],
+      "rankings": {
+        "bm25": [
+          {
+            "airline_code": "KL",
+            "section_heading": "Check-In Deadlines"
+          },
+          {
+            "airline_code": "KL",
+            "section_heading": "Delays and Disruptions"
+          },
+          {
+            "airline_code": "KL",
+            "section_heading": "Fare Classes"
+          },
+          {
+            "airline_code": "KL",
+            "section_heading": "Checked Baggage"
+          },
+          {
+            "airline_code": "KL",
+            "section_heading": "Changes and Refunds"
+          },
+          {
+            "airline_code": "KL",
+            "section_heading": "Cabin Baggage"
+          }
+        ],
+        "hnsw": [
+          {
+            "airline_code": "KL",
+            "section_heading": "Check-In Deadlines"
+          },
+          {
+            "airline_code": "KL",
+            "section_heading": "Delays and Disruptions"
+          },
+          {
+            "airline_code": "KL",
+            "section_heading": "Cabin Baggage"
+          },
+          {
+            "airline_code": "KL",
+            "section_heading": "Fare Classes"
+          },
+          {
+            "airline_code": "KL",
+            "section_heading": "Checked Baggage"
+          },
+          {
+            "airline_code": "KL",
+            "section_heading": "Changes and Refunds"
+          }
+        ],
+        "hybrid_rrf": [
+          {
+            "airline_code": "KL",
+            "section_heading": "Check-In Deadlines"
+          },
+          {
+            "airline_code": "KL",
+            "section_heading": "Delays and Disruptions"
+          },
+          {
+            "airline_code": "KL",
+            "section_heading": "Fare Classes"
+          },
+          {
+            "airline_code": "KL",
+            "section_heading": "Cabin Baggage"
+          },
+          {
+            "airline_code": "KL",
+            "section_heading": "Checked Baggage"
+          },
+          {
+            "airline_code": "KL",
+            "section_heading": "Changes and Refunds"
+          }
+        ]
+      },
+      "latencies_ms": {
+        "bm25": 2.15,
+        "hnsw": 26.65,
+        "hybrid_rrf": 28.86
+      },
+      "scores": {
+        "bm25": {
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "rr": 1.0,
+          "latency_ms": 2.15
+        },
+        "hnsw": {
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "rr": 1.0,
+          "latency_ms": 26.65
+        },
+        "hybrid_rrf": {
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "rr": 1.0,
+          "latency_ms": 28.86
+        }
+      }
+    },
+    {
+      "id": "pol_ret_sem_01",
+      "category": "semantic",
+      "query": "How much carry-on weight can I take on board with Iberia in coach?",
+      "airline_code": "IB",
+      "expected_chunks": [
+        {
+          "airline_code": "IB",
+          "section_heading": "Cabin Baggage"
+        }
+      ],
+      "rankings": {
+        "bm25": [
+          {
+            "airline_code": "IB",
+            "section_heading": "Delays and Disruptions"
+          },
+          {
+            "airline_code": "IB",
+            "section_heading": "Cabin Baggage"
+          },
+          {
+            "airline_code": "IB",
+            "section_heading": "Check-In Deadlines"
+          },
+          {
+            "airline_code": "IB",
+            "section_heading": "Fare Classes"
+          },
+          {
+            "airline_code": "IB",
+            "section_heading": "Checked Baggage"
+          }
+        ],
+        "hnsw": [
+          {
+            "airline_code": "IB",
+            "section_heading": "Cabin Baggage"
+          },
+          {
+            "airline_code": "IB",
+            "section_heading": "Fare Classes"
+          },
+          {
+            "airline_code": "IB",
+            "section_heading": "Checked Baggage"
+          },
+          {
+            "airline_code": "IB",
+            "section_heading": "Changes and Refunds"
+          },
+          {
+            "airline_code": "IB",
+            "section_heading": "Delays and Disruptions"
+          },
+          {
+            "airline_code": "IB",
+            "section_heading": "Check-In Deadlines"
+          }
+        ],
+        "hybrid_rrf": [
+          {
+            "airline_code": "IB",
+            "section_heading": "Cabin Baggage"
+          },
+          {
+            "airline_code": "IB",
+            "section_heading": "Delays and Disruptions"
+          },
+          {
+            "airline_code": "IB",
+            "section_heading": "Fare Classes"
+          },
+          {
+            "airline_code": "IB",
+            "section_heading": "Checked Baggage"
+          },
+          {
+            "airline_code": "IB",
+            "section_heading": "Check-In Deadlines"
+          }
+        ]
+      },
+      "latencies_ms": {
+        "bm25": 2.89,
+        "hnsw": 32.06,
+        "hybrid_rrf": 35.02
+      },
+      "scores": {
+        "bm25": {
+          "hit_at_1": 0.0,
+          "hit_at_5": 1.0,
+          "rr": 0.5,
+          "latency_ms": 2.89
+        },
+        "hnsw": {
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "rr": 1.0,
+          "latency_ms": 32.06
+        },
+        "hybrid_rrf": {
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "rr": 1.0,
+          "latency_ms": 35.02
+        }
+      }
+    },
+    {
+      "id": "pol_ret_sem_02",
+      "category": "semantic",
+      "query": "If my flight is canceled overnight in Istanbul, do I get a hotel or sightseeing?",
+      "airline_code": "TK",
+      "expected_chunks": [
+        {
+          "airline_code": "TK",
+          "section_heading": "Delays and Disruptions"
+        }
+      ],
+      "rankings": {
+        "bm25": [
+          {
+            "airline_code": "TK",
+            "section_heading": "Delays and Disruptions"
+          },
+          {
+            "airline_code": "TK",
+            "section_heading": "Checked Baggage"
+          },
+          {
+            "airline_code": "TK",
+            "section_heading": "Check-In Deadlines"
+          },
+          {
+            "airline_code": "TK",
+            "section_heading": "Changes and Refunds"
+          }
+        ],
+        "hnsw": [
+          {
+            "airline_code": "TK",
+            "section_heading": "Delays and Disruptions"
+          },
+          {
+            "airline_code": "TK",
+            "section_heading": "Check-In Deadlines"
+          },
+          {
+            "airline_code": "TK",
+            "section_heading": "Changes and Refunds"
+          },
+          {
+            "airline_code": "TK",
+            "section_heading": "Fare Classes"
+          },
+          {
+            "airline_code": "TK",
+            "section_heading": "Cabin Baggage"
+          },
+          {
+            "airline_code": "TK",
+            "section_heading": "Checked Baggage"
+          }
+        ],
+        "hybrid_rrf": [
+          {
+            "airline_code": "TK",
+            "section_heading": "Delays and Disruptions"
+          },
+          {
+            "airline_code": "TK",
+            "section_heading": "Check-In Deadlines"
+          },
+          {
+            "airline_code": "TK",
+            "section_heading": "Changes and Refunds"
+          },
+          {
+            "airline_code": "TK",
+            "section_heading": "Checked Baggage"
+          }
+        ]
+      },
+      "latencies_ms": {
+        "bm25": 1.84,
+        "hnsw": 28.46,
+        "hybrid_rrf": 30.37
+      },
+      "scores": {
+        "bm25": {
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "rr": 1.0,
+          "latency_ms": 1.84
+        },
+        "hnsw": {
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "rr": 1.0,
+          "latency_ms": 28.46
+        },
+        "hybrid_rrf": {
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "rr": 1.0,
+          "latency_ms": 30.37
+        }
+      }
+    },
+    {
+      "id": "pol_ret_sem_03",
+      "category": "semantic",
+      "query": "Can I get my money back if I cancel shortly after booking?",
+      "airline_code": "LH",
+      "expected_chunks": [
+        {
+          "airline_code": "LH",
+          "section_heading": "Changes and Refunds"
+        }
+      ],
+      "rankings": {
+        "bm25": [
+          {
+            "airline_code": "LH",
+            "section_heading": "Changes and Refunds"
+          }
+        ],
+        "hnsw": [
+          {
+            "airline_code": "LH",
+            "section_heading": "Changes and Refunds"
+          },
+          {
+            "airline_code": "LH",
+            "section_heading": "Delays and Disruptions"
+          }
+        ],
+        "hybrid_rrf": [
+          {
+            "airline_code": "LH",
+            "section_heading": "Changes and Refunds"
+          },
+          {
+            "airline_code": "LH",
+            "section_heading": "Delays and Disruptions"
+          }
+        ]
+      },
+      "latencies_ms": {
+        "bm25": 1.87,
+        "hnsw": 24.48,
+        "hybrid_rrf": 26.39
+      },
+      "scores": {
+        "bm25": {
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "rr": 1.0,
+          "latency_ms": 1.87
+        },
+        "hnsw": {
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "rr": 1.0,
+          "latency_ms": 24.48
+        },
+        "hybrid_rrf": {
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "rr": 1.0,
+          "latency_ms": 26.39
+        }
+      }
+    },
+    {
+      "id": "pol_ret_sem_04",
+      "category": "semantic",
+      "query": "When do I need to arrive at the airport to drop my suitcase?",
+      "airline_code": "AF",
+      "expected_chunks": [
+        {
+          "airline_code": "AF",
+          "section_heading": "Check-In Deadlines"
+        }
+      ],
+      "rankings": {
+        "bm25": [
+          {
+            "airline_code": "AF",
+            "section_heading": "Checked Baggage"
+          },
+          {
+            "airline_code": "AF",
+            "section_heading": "Check-In Deadlines"
+          },
+          {
+            "airline_code": "AF",
+            "section_heading": "Changes and Refunds"
+          },
+          {
+            "airline_code": "AF",
+            "section_heading": "Delays and Disruptions"
+          },
+          {
+            "airline_code": "AF",
+            "section_heading": "Cabin Baggage"
+          }
+        ],
+        "hnsw": [
+          {
+            "airline_code": "AF",
+            "section_heading": "Check-In Deadlines"
+          }
+        ],
+        "hybrid_rrf": [
+          {
+            "airline_code": "AF",
+            "section_heading": "Check-In Deadlines"
+          },
+          {
+            "airline_code": "AF",
+            "section_heading": "Checked Baggage"
+          }
+        ]
+      },
+      "latencies_ms": {
+        "bm25": 1.96,
+        "hnsw": 24.66,
+        "hybrid_rrf": 26.72
+      },
+      "scores": {
+        "bm25": {
+          "hit_at_1": 0.0,
+          "hit_at_5": 1.0,
+          "rr": 0.5,
+          "latency_ms": 1.96
+        },
+        "hnsw": {
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "rr": 1.0,
+          "latency_ms": 24.66
+        },
+        "hybrid_rrf": {
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "rr": 1.0,
+          "latency_ms": 26.72
+        }
+      }
+    },
+    {
+      "id": "pol_ret_sem_05",
+      "category": "semantic",
+      "query": "What perks come with buying the most expensive economy ticket tier?",
+      "airline_code": "A3",
+      "expected_chunks": [
+        {
+          "airline_code": "A3",
+          "section_heading": "Fare Classes"
+        }
+      ],
+      "rankings": {
+        "bm25": [
+          {
+            "airline_code": "A3",
+            "section_heading": "Fare Classes"
+          },
+          {
+            "airline_code": "A3",
+            "section_heading": "Cabin Baggage"
+          },
+          {
+            "airline_code": "A3",
+            "section_heading": "Changes and Refunds"
+          },
+          {
+            "airline_code": "A3",
+            "section_heading": "Check-In Deadlines"
+          },
+          {
+            "airline_code": "A3",
+            "section_heading": "Checked Baggage"
+          },
+          {
+            "airline_code": "A3",
+            "section_heading": "Delays and Disruptions"
+          }
+        ],
+        "hnsw": [
+          {
+            "airline_code": "A3",
+            "section_heading": "Fare Classes"
+          },
+          {
+            "airline_code": "A3",
+            "section_heading": "Changes and Refunds"
+          },
+          {
+            "airline_code": "A3",
+            "section_heading": "Checked Baggage"
+          }
+        ],
+        "hybrid_rrf": [
+          {
+            "airline_code": "A3",
+            "section_heading": "Fare Classes"
+          },
+          {
+            "airline_code": "A3",
+            "section_heading": "Changes and Refunds"
+          },
+          {
+            "airline_code": "A3",
+            "section_heading": "Checked Baggage"
+          },
+          {
+            "airline_code": "A3",
+            "section_heading": "Cabin Baggage"
+          }
+        ]
+      },
+      "latencies_ms": {
+        "bm25": 1.89,
+        "hnsw": 24.06,
+        "hybrid_rrf": 26.0
+      },
+      "scores": {
+        "bm25": {
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "rr": 1.0,
+          "latency_ms": 1.89
+        },
+        "hnsw": {
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "rr": 1.0,
+          "latency_ms": 24.06
+        },
+        "hybrid_rrf": {
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "rr": 1.0,
+          "latency_ms": 26.0
+        }
+      }
+    },
+    {
+      "id": "pol_ret_cross_01",
+      "category": "cross_airline",
+      "query": "How much does adding a 23 kg checked bag cost online?",
+      "airline_code": "IB",
+      "expected_chunks": [
+        {
+          "airline_code": "IB",
+          "section_heading": "Checked Baggage"
+        }
+      ],
+      "rankings": {
+        "bm25": [
+          {
+            "airline_code": "IB",
+            "section_heading": "Checked Baggage"
+          },
+          {
+            "airline_code": "IB",
+            "section_heading": "Fare Classes"
+          },
+          {
+            "airline_code": "IB",
+            "section_heading": "Cabin Baggage"
+          },
+          {
+            "airline_code": "IB",
+            "section_heading": "Check-In Deadlines"
+          },
+          {
+            "airline_code": "IB",
+            "section_heading": "Changes and Refunds"
+          }
+        ],
+        "hnsw": [
+          {
+            "airline_code": "IB",
+            "section_heading": "Checked Baggage"
+          },
+          {
+            "airline_code": "IB",
+            "section_heading": "Fare Classes"
+          },
+          {
+            "airline_code": "IB",
+            "section_heading": "Cabin Baggage"
+          },
+          {
+            "airline_code": "IB",
+            "section_heading": "Changes and Refunds"
+          }
+        ],
+        "hybrid_rrf": [
+          {
+            "airline_code": "IB",
+            "section_heading": "Checked Baggage"
+          },
+          {
+            "airline_code": "IB",
+            "section_heading": "Fare Classes"
+          },
+          {
+            "airline_code": "IB",
+            "section_heading": "Cabin Baggage"
+          },
+          {
+            "airline_code": "IB",
+            "section_heading": "Changes and Refunds"
+          }
+        ]
+      },
+      "latencies_ms": {
+        "bm25": 2.02,
+        "hnsw": 23.3,
+        "hybrid_rrf": 25.36
+      },
+      "scores": {
+        "bm25": {
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "rr": 1.0,
+          "latency_ms": 2.02
+        },
+        "hnsw": {
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "rr": 1.0,
+          "latency_ms": 23.3
+        },
+        "hybrid_rrf": {
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "rr": 1.0,
+          "latency_ms": 25.36
+        }
+      }
+    },
+    {
+      "id": "pol_ret_cross_02",
+      "category": "cross_airline",
+      "query": "What is the change fee on the cheapest Light fare?",
+      "airline_code": "AF",
+      "expected_chunks": [
+        {
+          "airline_code": "AF",
+          "section_heading": "Changes and Refunds"
+        }
+      ],
+      "rankings": {
+        "bm25": [
+          {
+            "airline_code": "AF",
+            "section_heading": "Changes and Refunds"
+          },
+          {
+            "airline_code": "AF",
+            "section_heading": "Checked Baggage"
+          },
+          {
+            "airline_code": "AF",
+            "section_heading": "Fare Classes"
+          },
+          {
+            "airline_code": "AF",
+            "section_heading": "Check-In Deadlines"
+          }
+        ],
+        "hnsw": [
+          {
+            "airline_code": "AF",
+            "section_heading": "Changes and Refunds"
+          },
+          {
+            "airline_code": "AF",
+            "section_heading": "Fare Classes"
+          },
+          {
+            "airline_code": "AF",
+            "section_heading": "Checked Baggage"
+          }
+        ],
+        "hybrid_rrf": [
+          {
+            "airline_code": "AF",
+            "section_heading": "Changes and Refunds"
+          },
+          {
+            "airline_code": "AF",
+            "section_heading": "Checked Baggage"
+          },
+          {
+            "airline_code": "AF",
+            "section_heading": "Fare Classes"
+          }
+        ]
+      },
+      "latencies_ms": {
+        "bm25": 1.83,
+        "hnsw": 24.47,
+        "hybrid_rrf": 26.35
+      },
+      "scores": {
+        "bm25": {
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "rr": 1.0,
+          "latency_ms": 1.83
+        },
+        "hnsw": {
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "rr": 1.0,
+          "latency_ms": 24.47
+        },
+        "hybrid_rrf": {
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "rr": 1.0,
+          "latency_ms": 26.35
+        }
+      }
+    },
+    {
+      "id": "pol_ret_cross_03",
+      "category": "cross_airline",
+      "query": "What is the Economy overweight fee between 23 and 32 kg?",
+      "airline_code": "KL",
+      "expected_chunks": [
+        {
+          "airline_code": "KL",
+          "section_heading": "Checked Baggage"
+        }
+      ],
+      "rankings": {
+        "bm25": [
+          {
+            "airline_code": "KL",
+            "section_heading": "Checked Baggage"
+          },
+          {
+            "airline_code": "KL",
+            "section_heading": "Fare Classes"
+          },
+          {
+            "airline_code": "KL",
+            "section_heading": "Changes and Refunds"
+          },
+          {
+            "airline_code": "KL",
+            "section_heading": "Cabin Baggage"
+          },
+          {
+            "airline_code": "KL",
+            "section_heading": "Delays and Disruptions"
+          },
+          {
+            "airline_code": "KL",
+            "section_heading": "Check-In Deadlines"
+          }
+        ],
+        "hnsw": [
+          {
+            "airline_code": "KL",
+            "section_heading": "Fare Classes"
+          },
+          {
+            "airline_code": "KL",
+            "section_heading": "Checked Baggage"
+          },
+          {
+            "airline_code": "KL",
+            "section_heading": "Changes and Refunds"
+          },
+          {
+            "airline_code": "KL",
+            "section_heading": "Cabin Baggage"
+          }
+        ],
+        "hybrid_rrf": [
+          {
+            "airline_code": "KL",
+            "section_heading": "Checked Baggage"
+          },
+          {
+            "airline_code": "KL",
+            "section_heading": "Fare Classes"
+          },
+          {
+            "airline_code": "KL",
+            "section_heading": "Changes and Refunds"
+          },
+          {
+            "airline_code": "KL",
+            "section_heading": "Cabin Baggage"
+          }
+        ]
+      },
+      "latencies_ms": {
+        "bm25": 1.66,
+        "hnsw": 23.64,
+        "hybrid_rrf": 25.37
+      },
+      "scores": {
+        "bm25": {
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "rr": 1.0,
+          "latency_ms": 1.66
+        },
+        "hnsw": {
+          "hit_at_1": 0.0,
+          "hit_at_5": 1.0,
+          "rr": 0.5,
+          "latency_ms": 23.64
+        },
+        "hybrid_rrf": {
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "rr": 1.0,
+          "latency_ms": 25.37
+        }
+      }
+    },
+    {
+      "id": "pol_ret_cross_04",
+      "category": "cross_airline",
+      "query": "Can I cancel an Economy Plus ticket for a credit voucher?",
+      "airline_code": "BA",
+      "expected_chunks": [
+        {
+          "airline_code": "BA",
+          "section_heading": "Changes and Refunds"
+        }
+      ],
+      "rankings": {
+        "bm25": [
+          {
+            "airline_code": "BA",
+            "section_heading": "Changes and Refunds"
+          },
+          {
+            "airline_code": "BA",
+            "section_heading": "Cabin Baggage"
+          },
+          {
+            "airline_code": "BA",
+            "section_heading": "Delays and Disruptions"
+          },
+          {
+            "airline_code": "BA",
+            "section_heading": "Checked Baggage"
+          },
+          {
+            "airline_code": "BA",
+            "section_heading": "Fare Classes"
+          }
+        ],
+        "hnsw": [
+          {
+            "airline_code": "BA",
+            "section_heading": "Changes and Refunds"
+          },
+          {
+            "airline_code": "BA",
+            "section_heading": "Checked Baggage"
+          },
+          {
+            "airline_code": "BA",
+            "section_heading": "Fare Classes"
+          }
+        ],
+        "hybrid_rrf": [
+          {
+            "airline_code": "BA",
+            "section_heading": "Changes and Refunds"
+          },
+          {
+            "airline_code": "BA",
+            "section_heading": "Checked Baggage"
+          },
+          {
+            "airline_code": "BA",
+            "section_heading": "Fare Classes"
+          },
+          {
+            "airline_code": "BA",
+            "section_heading": "Cabin Baggage"
+          }
+        ]
+      },
+      "latencies_ms": {
+        "bm25": 1.87,
+        "hnsw": 21.8,
+        "hybrid_rrf": 23.72
+      },
+      "scores": {
+        "bm25": {
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "rr": 1.0,
+          "latency_ms": 1.87
+        },
+        "hnsw": {
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "rr": 1.0,
+          "latency_ms": 21.8
+        },
+        "hybrid_rrf": {
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "rr": 1.0,
+          "latency_ms": 23.72
+        }
+      }
+    },
+    {
+      "id": "pol_ret_cross_05",
+      "category": "cross_airline",
+      "query": "How early does online check-in open before departure?",
+      "airline_code": "A3",
+      "expected_chunks": [
+        {
+          "airline_code": "A3",
+          "section_heading": "Check-In Deadlines"
+        }
+      ],
+      "rankings": {
+        "bm25": [
+          {
+            "airline_code": "A3",
+            "section_heading": "Check-In Deadlines"
+          },
+          {
+            "airline_code": "A3",
+            "section_heading": "Checked Baggage"
+          }
+        ],
+        "hnsw": [
+          {
+            "airline_code": "A3",
+            "section_heading": "Check-In Deadlines"
+          },
+          {
+            "airline_code": "A3",
+            "section_heading": "Delays and Disruptions"
+          }
+        ],
+        "hybrid_rrf": [
+          {
+            "airline_code": "A3",
+            "section_heading": "Check-In Deadlines"
+          },
+          {
+            "airline_code": "A3",
+            "section_heading": "Checked Baggage"
+          },
+          {
+            "airline_code": "A3",
+            "section_heading": "Delays and Disruptions"
+          }
+        ]
+      },
+      "latencies_ms": {
+        "bm25": 2.05,
+        "hnsw": 24.25,
+        "hybrid_rrf": 26.34
+      },
+      "scores": {
+        "bm25": {
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "rr": 1.0,
+          "latency_ms": 2.05
+        },
+        "hnsw": {
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "rr": 1.0,
+          "latency_ms": 24.25
+        },
+        "hybrid_rrf": {
+          "hit_at_1": 1.0,
+          "hit_at_5": 1.0,
+          "rr": 1.0,
+          "latency_ms": 26.34
+        }
+      }
+    }
+  ]
+}

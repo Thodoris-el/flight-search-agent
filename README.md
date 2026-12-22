@@ -1,8 +1,26 @@
-# Flight search database
+# Flight Search & Airline Policy RAG Agent
 
-PostgreSQL with pgvector, reference-data seeds, synthetic flight offers, and
-destination embeddings, plus FastAPI endpoints for strict and hybrid flight search.
-The API resolves cities to airport codes and searches the database for matching offers.
+This project combines PostgreSQL + pgvector, FastAPI, SentenceTransformers, and the OpenAI Agents SDK into a conversational flight-search and airline-policy assistant. A manager agent orchestrates three single-tool specialists over HTTP for exact flight search, hybrid semantic destination search (BM25 + HNSW + RRF), and citation-grounded airline policy RAG (with optional CrossEncoder reranking). Deterministic retrieval benchmarks and live agent evaluations live under `evals/`, backed by a reproducible 1,000-offer dataset and 7 synthetic airline policy guides.
+
+```mermaid
+flowchart LR
+    user["User / CLI"] --> manager["Manager Agent (flight_agents.manager)"]
+    manager --> exact_agent["Exact Specialist (exact_query)"]
+    manager --> hybrid_agent["Hybrid Specialist (hybrid_query)"]
+    manager --> policy_agent["Policy QA Specialist (policy_qa)"]
+
+    exact_agent --> exact_api["POST /flights/search"]
+    hybrid_agent --> hybrid_api["POST /flights/hybrid-search"]
+    policy_agent --> policy_api["POST /policies/search"]
+
+    exact_api --> exact_sql["Exact Route & Price SQL"]
+    hybrid_api --> hybrid_ret["BM25 + pgvector HNSW + RRF"]
+    policy_api --> policy_ret["BM25 + pgvector HNSW + RRF + Optional CrossEncoder"]
+
+    exact_sql --> db[("PostgreSQL + pgvector (flight_offers, destinations, policy_chunks)")]
+    hybrid_ret --> db
+    policy_ret --> db
+```
 
 ## Setup
 
@@ -134,13 +152,6 @@ matching offers return `{"offers": []}`. Database connection failures return HTT
 Interactive documentation is at `http://127.0.0.1:8000/docs`; agents can read the
 machine-readable contract at `http://127.0.0.1:8000/openapi.json`. The stable
 operation ID is `search_flights`.
-
-API tests also require the test dependency:
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install "httpx>=0.27,<1"
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
-```
 
 ## Hybrid search API
 
@@ -329,9 +340,9 @@ Reuse a separate session per user conversation. Each manager run uses
 count model iterations within a run, not user messages, and nested runs have
 separate limits. Reaching the limit raises `MaxTurnsExceeded`. Search failures
 propagate; they are not reported as no matching flights. Routing and clarification
-are model decisions guided by instructions. Tests exercise both routes, session
-history, clarification without API calls, and the turn limit using fake models;
-live OpenAI behavior has not been tested.
+are model decisions guided by instructions. Tests exercise all specialist routes
+(exact, hybrid, and policy QA), session history, clarification without API calls,
+and the turn limit using fake models.
 
 This follows the manager pattern in the
 [official OpenAI documentation](https://developers.openai.com/api/docs/guides/agents/orchestration).
@@ -405,25 +416,31 @@ To recompute metrics offline from saved traces without calling PostgreSQL or the
 .\.venv\Scripts\python.exe -m evals.eval_agent --from-results evals/agent_results.json
 ```
 
-### Retrieval Eval (Pending run)
+### Retrieval Eval
+
+Seed command: `.\.venv\Scripts\python.exe -m scripts.seed --count 1000 --seed 42 --start-date 2026-10-04 --round-trip-ratio 0.5`
 
 | Category | Cases | BM25 Hit@1 | BM25 Hit@3 | BM25 MRR | HNSW Hit@1 | HNSW Hit@3 | HNSW MRR | Hybrid Hit@1 | Hybrid Hit@3 | Hybrid MRR |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| lexical | 5 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |
-| semantic | 5 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |
-| mixed | 5 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |
-| **overall** | 15 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |
+| lexical | 5 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| semantic | 5 | 0.40 | 0.40 | 0.50 | 0.80 | 1.00 | 0.90 | 0.60 | 0.80 | 0.73 |
+| mixed | 5 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| **overall** | 15 | 0.80 | 0.80 | 0.83 | 0.93 | 1.00 | 0.97 | 0.87 | 0.93 | 0.91 |
 
-### Manager Agent Eval (Pending run)
+### Manager Agent Eval
+
+Provider: `LLM_PROVIDER=groq`, `LLM_MODEL=openai/gpt-oss-20b` (`--delay-seconds 6.5`, 17/17 cases completed).
 
 | Category | Cases | Routing Acc | Arg Acc | Faithfulness | Median Latency | p95 Latency | Total Tokens | LLM Requests | Errors |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| exact | 5 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |
-| hybrid | 4 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |
-| clarify | 3 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |
-| edge_empty | 2 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |
-| multi_turn | 3 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |
-| **overall** | 17 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |
+| exact | 5 | 100% | 100% | 100% | 1.89s | 6.87s | 16206 | 15 | 0 |
+| hybrid | 4 | 100% | 100% | 100% | 34.35s | 76.70s | 23320 | 12 | 0 |
+| clarify | 3 | 100% | n/a | n/a | 0.33s | 0.40s | 3131 | 3 | 0 |
+| edge_empty | 2 | 50% | 50% | 100% | 0.91s | 1.08s | 4140 | 4 | 0 |
+| multi_turn | 3 | 100% | 100% | 100% | 3.04s | 11.77s | 17829 | 12 | 0 |
+| **overall** | 17 | 94% | 93% | 100% | 1.89s | 44.64s | 64626 | 46 | 0 |
+
+*Notes:* `agent_edge_01` ("Atlantis") asked whether "Atlantis" was a city or IATA code instead of calling `exact_flight_search`, causing the single routing/arg miss. High `hybrid` latency reflects one-time embedding model loading on the first hybrid API call after container restart.
 
 ## Airline Policy RAG
 
@@ -473,21 +490,25 @@ Assistant: On Aegean Airlines, Economy passengers may bring one cabin bag up to 
 .\.venv\Scripts\python.exe -m evals.eval_policy_rag --from-results evals/policy_rag_results.json
 ```
 
-#### Policy Retrieval Eval (Pending run)
+#### Policy Retrieval Eval
 
 | Category | Cases | BM25 H@1 | BM25 H@5 | BM25 MRR | BM25 ms | HNSW H@1 | HNSW H@5 | HNSW MRR | HNSW ms | RRF H@1 | RRF H@5 | RRF MRR | RRF ms |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| exact_clause | 5 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |
-| semantic | 5 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |
-| cross_airline | 5 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |
-| **overall** | 15 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |
+| exact_clause | 5 | 0.80 | 1.00 | 0.87 | 3.6 | 1.00 | 1.00 | 1.00 | 31.2 | 0.80 | 1.00 | 0.90 | 34.9 |
+| semantic | 5 | 0.60 | 1.00 | 0.80 | 2.1 | 1.00 | 1.00 | 1.00 | 26.7 | 1.00 | 1.00 | 1.00 | 28.9 |
+| cross_airline | 5 | 1.00 | 1.00 | 1.00 | 1.9 | 0.80 | 1.00 | 0.90 | 23.5 | 1.00 | 1.00 | 1.00 | 25.4 |
+| **overall** | 15 | 0.80 | 1.00 | 0.89 | 2.5 | 0.93 | 1.00 | 0.97 | 27.1 | 0.93 | 1.00 | 0.97 | 29.7 |
 
-#### Policy RAG Agent Eval (Pending run)
+#### Policy RAG Agent Eval
+
+Provider: `LLM_PROVIDER=groq`, `LLM_MODEL=openai/gpt-oss-20b` (`--delay-seconds 6.5`; stopped early after **12/15** cases when Groq's free-tier daily limit of 100 requests/day was hit at `pol_rag_abs_02`).
 
 | Category | Cases | Routing | Airline Filter | Citations | Abstention | Median Latency | p95 Latency | Tokens | Requests | Errors |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| direct_policy | 5 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |
-| cross_airline | 3 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |
-| multi_turn_combined | 3 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |
-| abstention | 4 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |
-| **overall** | 15 | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run | Pending run |
+| direct_policy | 5 | 100% | 100% | 20% | n/a | 19.49s | 19.95s | 19493 | 20 | 0 |
+| cross_airline | 3 | 100% | 100% | 33% | n/a | 19.85s | 20.02s | 12101 | 12 | 0 |
+| multi_turn_combined | 3 | 67% | 67% | 33% | n/a | 33.02s | 34.55s | 28022 | 18 | 0 |
+| abstention | 1 | 100% | 100% | n/a | 0% | 19.11s | 19.11s | 3115 | 4 | 0 |
+| **overall** | 12 | 92% | 92% | 27% | 0% | 19.69s | 33.79s | 62731 | 54 | 0 |
+
+*Notes:* Four cases (`pol_rag_dir_01..03`, `pol_rag_cross_02`) emitted fullwidth brackets `【CODE:Section】` instead of ASCII `[CODE:Section]`, `pol_rag_multi_03` used a non-breaking hyphen (`\u2011`) inside `[LH:Check‑In Deadlines]`, and two (`pol_rag_dir_04`, `pol_rag_cross_03`) omitted inline bracket citations. `pol_rag_multi_02` asked the user to pick between KL and TK instead of calling `airline_policy_qa`, and `pol_rag_abs_01` paraphrased the specialist's abstention without matching the scorer's exact phrase list (3 remaining abstention cases did not run due to the 100 RPD quota).

@@ -1,0 +1,1694 @@
+{
+  "quota_exhausted": true,
+  "summary": {
+    "categories": {
+      "direct_policy": {
+        "count": 5,
+        "errors": 0,
+        "routing_accuracy": 1.0,
+        "filter_accuracy": 1.0,
+        "citation_validity": 0.2,
+        "abstention_accuracy": null,
+        "latency_median_s": 19.49,
+        "latency_p95_s": 19.95,
+        "total_tokens": 19493,
+        "total_requests": 20
+      },
+      "cross_airline": {
+        "count": 3,
+        "errors": 0,
+        "routing_accuracy": 1.0,
+        "filter_accuracy": 1.0,
+        "citation_validity": 0.3333,
+        "abstention_accuracy": null,
+        "latency_median_s": 19.85,
+        "latency_p95_s": 20.02,
+        "total_tokens": 12101,
+        "total_requests": 12
+      },
+      "multi_turn_combined": {
+        "count": 3,
+        "errors": 0,
+        "routing_accuracy": 0.6667,
+        "filter_accuracy": 0.6667,
+        "citation_validity": 0.3333,
+        "abstention_accuracy": null,
+        "latency_median_s": 33.02,
+        "latency_p95_s": 34.55,
+        "total_tokens": 28022,
+        "total_requests": 18
+      },
+      "abstention": {
+        "count": 1,
+        "errors": 0,
+        "routing_accuracy": 1.0,
+        "filter_accuracy": 1.0,
+        "citation_validity": null,
+        "abstention_accuracy": 0.0,
+        "latency_median_s": 19.11,
+        "latency_p95_s": 19.11,
+        "total_tokens": 3115,
+        "total_requests": 4
+      }
+    },
+    "overall": {
+      "count": 12,
+      "errors": 0,
+      "routing_accuracy": 0.9167,
+      "filter_accuracy": 0.9167,
+      "citation_validity": 0.2727,
+      "abstention_accuracy": 0.0,
+      "latency_median_s": 19.69,
+      "latency_p95_s": 33.79,
+      "total_tokens": 62731,
+      "total_requests": 54
+    }
+  },
+  "raw_cases": [
+    {
+      "case": {
+        "id": "pol_rag_dir_01",
+        "category": "direct_policy",
+        "turns": [
+          {
+            "message": "What is Aegean Airlines' Economy cabin baggage weight limit?",
+            "expected_tools": [
+              "airline_policy_qa"
+            ],
+            "expected_airline_code": "A3",
+            "require_citations": true
+          }
+        ]
+      },
+      "turn_traces": [
+        {
+          "final_output": "The economy cabin baggage allowance for Aegean Airlines (IATA: A3) is **up to 8 kg per cabin bag** (plus an additional small personal item that fits under the seat)【A3:Cabin Baggage】.",
+          "latency_seconds": 8.197,
+          "usage": {
+            "requests": 4,
+            "input_tokens": 3481,
+            "output_tokens": 461,
+            "total_tokens": 3942
+          },
+          "manager_tool_calls": [
+            {
+              "agent": "Flight search manager",
+              "name": "airline_policy_qa",
+              "arguments_raw": "{\"airline_code\":\"A3\",\"query\":\"What is the Economy cabin baggage weight limit?\"}",
+              "arguments": {
+                "airline_code": "A3",
+                "query": "What is the Economy cabin baggage weight limit?"
+              },
+              "output": "The economy cabin baggage allowance for Aegean (A3) is **up to 8 kg per cabin bag** (plus an additional small personal item that fits under the seat)【A3:Cabin Baggage】."
+            }
+          ],
+          "specialist_tool_calls": [
+            {
+              "agent": "Airline policy QA agent",
+              "name": "search_airline_policies",
+              "arguments_raw": "{\"airline_code\":\"A3\",\"query\":\"baggage weight limit economy cabin\",\"top_k\":5}",
+              "arguments": {
+                "airline_code": "A3",
+                "query": "baggage weight limit economy cabin",
+                "top_k": 5
+              },
+              "output": "{\"chunks\":[{\"chunk_id\":1,\"airline_code\":\"A3\",\"section_heading\":\"Cabin Baggage\",\"source_path\":\"docs/policies/a3_aegean.md\",\"content\":\"Economy passengers may bring one cabin bag up to 8 kg (maximum dimensions 56x45x25 cm) plus one small personal item such as a laptop bag or handbag that fits under the seat ahead. Business Class passengers are allowed one cabin bag up to 13 kg and one personal item. Oversized or overweight bags at the gate are checked into the hold for a gate fee.\",\"rrf_score\":0.03278688524590164,\"rerank_score\":null,\"bm25_rank\":1,\"hnsw_rank\":1},{\"chunk_id\":2,\"airline_code\":\"A3\",\"section_heading\":\"Checked Baggage\",\"source_path\":\"docs/policies/a3_aegean.md\",\"content\":\"Light fares include zero checked bags; adding a 23 kg checked bag costs €35 online in advance or €55 at the airport. Flex and ComfortFlex fares include one 23 kg checked bag. Business Class includes two checked bags of up to 32 kg each. Maximum linear dimensions per checked piece are 158 cm.\",\"rrf_score\":0.03200204813108039,\"rerank_score\":null,\"bm25_rank\":3,\"hnsw_rank\":2},{\"chunk_id\":3,\"airline_code\":\"A3\",\"section_heading\":\"Fare Classes\",\"source_path\":\"docs/policies/a3_aegean.md\",\"content\":\"Aegean offers four main fare families: - **Light:** Lowest Economy price, cabin bag only, paid seat selection, paid changes. - **Flex:** Economy with one 23 kg checked bag, free standard seat selection, and free date changes. - **ComfortFlex:** Includes 23 kg checked bag, free upfront seat, fast-track security where available, and refundable ticket with a fee. - **Business:** Lounge access, priority boarding, gourmet meal service, two 32 kg checked bags, and flexible changes/refunds.\",\"rrf_score\":0.03200204813108039,\"rerank_score\":null,\"bm25_rank\":2,\"hnsw_rank\":3}]}"
+            }
+          ],
+          "error": null
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "pol_rag_dir_02",
+        "category": "direct_policy",
+        "turns": [
+          {
+            "message": "How much does British Airways charge online for adding a 23 kg checked bag on Economy Basic?",
+            "expected_tools": [
+              "airline_policy_qa"
+            ],
+            "expected_airline_code": "BA",
+            "require_citations": true
+          }
+        ]
+      },
+      "turn_traces": [
+        {
+          "final_output": "British Airways charges **€45** for adding a 23 kg checked bag to an Economy Basic fare online【BA:Checked Baggage】. (The fee is higher if added at the airport.)",
+          "latency_seconds": 19.346,
+          "usage": {
+            "requests": 4,
+            "input_tokens": 3690,
+            "output_tokens": 344,
+            "total_tokens": 4034
+          },
+          "manager_tool_calls": [
+            {
+              "agent": "Flight search manager",
+              "name": "airline_policy_qa",
+              "arguments_raw": "{\"airline_code\":\"BA\",\"query\":\"How much does British Airways charge online for adding a 23 kg checked bag on Economy Basic?\"}",
+              "arguments": {
+                "airline_code": "BA",
+                "query": "How much does British Airways charge online for adding a 23 kg checked bag on Economy Basic?"
+              },
+              "output": "British Airways charges **€45** for adding a 23 kg checked bag to an Economy Basic fare online. This fee is higher if the bag is added at the airport (€70).【BA:Checked Baggage】"
+            }
+          ],
+          "specialist_tool_calls": [
+            {
+              "agent": "Airline policy QA agent",
+              "name": "search_airline_policies",
+              "arguments_raw": "{\"airline_code\":\"BA\",\"query\":\"online add 23 kg checked bag on Economy Basic\",\"top_k\":5}",
+              "arguments": {
+                "airline_code": "BA",
+                "query": "online add 23 kg checked bag on Economy Basic",
+                "top_k": 5
+              },
+              "output": "{\"chunks\":[{\"chunk_id\":14,\"airline_code\":\"BA\",\"section_heading\":\"Checked Baggage\",\"source_path\":\"docs/policies/ba_british_airways.md\",\"content\":\"Economy Basic (hand baggage only) fares include zero checked bags; adding a 23 kg checked bag costs €45 online or €70 at the airport. Economy Plus includes one 23 kg checked bag. Club Business fares include two 32 kg checked bags. Heavy bags between 23 kg and 32 kg on Economy tickets incur a €70 overweight surcharge.\",\"rrf_score\":0.03278688524590164,\"rerank_score\":null,\"bm25_rank\":1,\"hnsw_rank\":1},{\"chunk_id\":15,\"airline_code\":\"BA\",\"section_heading\":\"Fare Classes\",\"source_path\":\"docs/policies/ba_british_airways.md\",\"content\":\"British Airways sells three primary cabin tiers on European routes: - **Economy Basic:** Hand baggage only, non-changeable, non-refundable after the 24-hour cooling-off window. - **Economy Plus:** One 23 kg checked bag, free seat selection 48 hours before departure, changeable with fee. - **Club Business:** Priority check-in, lounge access, blocked middle seat, two 32 kg bags, and flexible changes/refunds.\",\"rrf_score\":0.03225806451612903,\"rerank_score\":null,\"bm25_rank\":2,\"hnsw_rank\":2},{\"chunk_id\":13,\"airline_code\":\"BA\",\"section_heading\":\"Cabin Baggage\",\"source_path\":\"docs/policies/ba_british_airways.md\",\"content\":\"Economy passengers may carry one cabin bag weighing up to 23 kg (maximum 56x45x25 cm) plus one handbag or laptop bag (maximum 40x30x15 cm) provided they can lift the main bag into the overhead locker unaided. Club Europe and Club World passengers receive the same generous 23 kg weight limit per piece with priority overhead bin access.\",\"rrf_score\":0.031746031746031744,\"rerank_score\":null,\"bm25_rank\":3,\"hnsw_rank\":3},{\"chunk_id\":16,\"airline_code\":\"BA\",\"section_heading\":\"Changes and Refunds\",\"source_path\":\"docs/policies/ba_british_airways.md\",\"content\":\"Economy Basic fares are non-changeable and non-refundable. Economy Plus fares can be changed for a €60 fee plus fare difference; cancellations convert to a credit voucher valid for 12 months. Club Business fares allow changes with a €0 fee and full refunds before departure. All direct bookings include a 24-hour cooling-off full refund guarantee.\",\"rrf_score\":0.031009615384615385,\"rerank_score\":null,\"bm25_rank\":5,\"hnsw_rank\":4},{\"chunk_id\":17,\"airline_code\":\"BA\",\"section_heading\":\"Check-In Deadlines\",\"source_path\":\"docs/policies/ba_british_airways.md\",\"content\":\"Online check-in opens 24 hours before departure. Airport check-in and bag drop close 45 minutes before departure on short-haul European flights and 60 minutes before departure on long-haul intercontinental flights. Security conformance and boarding gate deadlines are strictly enforced 20 minutes before departure.\",\"rrf_score\":0.031009615384615385,\"rerank_score\":null,\"bm25_rank\":4,\"hnsw_rank\":5}]}"
+            }
+          ],
+          "error": null
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "pol_rag_dir_03",
+        "category": "direct_policy",
+        "turns": [
+          {
+            "message": "When do Lufthansa check-in counters close for European flights?",
+            "expected_tools": [
+              "airline_policy_qa"
+            ],
+            "expected_airline_code": "LH",
+            "require_citations": true
+          }
+        ]
+      },
+      "turn_traces": [
+        {
+          "final_output": "The counters for Lufthansa’s European flights close **45 minutes before scheduled departure**【LH:Check‑In Deadlines】.",
+          "latency_seconds": 19.921,
+          "usage": {
+            "requests": 4,
+            "input_tokens": 3240,
+            "output_tokens": 396,
+            "total_tokens": 3636
+          },
+          "manager_tool_calls": [
+            {
+              "agent": "Flight search manager",
+              "name": "airline_policy_qa",
+              "arguments_raw": "{\"airline_code\":\"LH\",\"query\":\"check-in counters close for European flights\"}",
+              "arguments": {
+                "airline_code": "LH",
+                "query": "check-in counters close for European flights"
+              },
+              "output": "The counters for European flights close **45 minutes before scheduled departure**【LH:Check‑In Deadlines】."
+            }
+          ],
+          "specialist_tool_calls": [
+            {
+              "agent": "Airline policy QA agent",
+              "name": "search_airline_policies",
+              "arguments_raw": "{\"airline_code\":\"LH\",\"query\":\"check-in counters close for European flights\",\"top_k\":5}",
+              "arguments": {
+                "airline_code": "LH",
+                "query": "check-in counters close for European flights",
+                "top_k": 5
+              },
+              "output": "{\"chunks\":[{\"chunk_id\":35,\"airline_code\":\"LH\",\"section_heading\":\"Check-In Deadlines\",\"source_path\":\"docs/policies/lh_lufthansa.md\",\"content\":\"Online check-in opens 23 hours before scheduled departure. Check-in and baggage drop counters close 45 minutes prior to departure for European flights and 60 minutes prior to departure for long-haul flights. Boarding gates close 20 minutes before departure.\",\"rrf_score\":0.03278688524590164,\"rerank_score\":null,\"bm25_rank\":1,\"hnsw_rank\":1},{\"chunk_id\":36,\"airline_code\":\"LH\",\"section_heading\":\"Delays and Disruptions\",\"source_path\":\"docs/policies/lh_lufthansa.md\",\"content\":\"For delays of 2 hours or more, Lufthansa provides snack and meal vouchers. When domestic German flights are delayed by 3 hours or more or cancelled, passengers may exchange their flight coupon for a free Deutsche Bahn rail voucher. Overnight disruptions include complimentary hotel accommodation and ground transfer vouchers.\",\"rrf_score\":0.03225806451612903,\"rerank_score\":null,\"bm25_rank\":2,\"hnsw_rank\":2}]}"
+            }
+          ],
+          "error": null
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "pol_rag_dir_04",
+        "category": "direct_policy",
+        "turns": [
+          {
+            "message": "What happens if my Turkish Airlines flight is delayed 6 hours or more at Istanbul Airport?",
+            "expected_tools": [
+              "airline_policy_qa"
+            ],
+            "expected_airline_code": "TK",
+            "require_citations": true
+          }
+        ]
+      },
+      "turn_traces": [
+        {
+          "final_output": "If your Turkish Airlines flight is delayed **6 hours or more** at Istanbul Airport (IST), the airline will provide either:\n\n* **Complimentary hotel accommodation**, or  \n* A **guided Istanbul sightseeing tour** that includes meals and transfers  \n\nfor eligible travelers.  \n\nThis policy is outlined in Turkish Airlines’ official “Delays and Disruptions” guidance.",
+          "latency_seconds": 19.49,
+          "usage": {
+            "requests": 4,
+            "input_tokens": 3667,
+            "output_tokens": 338,
+            "total_tokens": 4005
+          },
+          "manager_tool_calls": [
+            {
+              "agent": "Flight search manager",
+              "name": "airline_policy_qa",
+              "arguments_raw": "{\"airline_code\":\"TK\",\"query\":\"What happens if my Turkish Airlines flight is delayed 6 hours or more at Istanbul Airport?\"}",
+              "arguments": {
+                "airline_code": "TK",
+                "query": "What happens if my Turkish Airlines flight is delayed 6 hours or more at Istanbul Airport?"
+              },
+              "output": "If your Turkish Airlines flight is delayed 6 hours or more at Istanbul Airport (IST), the airline will provide either complimentary hotel accommodation or a guided Istanbul sightseeing tour that includes meals and transfers for eligible travelers [TK:Delays and Disruptions]."
+            }
+          ],
+          "specialist_tool_calls": [
+            {
+              "agent": "Airline policy QA agent",
+              "name": "search_airline_policies",
+              "arguments_raw": "{\"airline_code\":\"TK\",\"query\":\"delay 6 hours or more Istanbul Airport Turkish Airlines policy\",\"top_k\":5}",
+              "arguments": {
+                "airline_code": "TK",
+                "query": "delay 6 hours or more Istanbul Airport Turkish Airlines policy",
+                "top_k": 5
+              },
+              "output": "{\"chunks\":[{\"chunk_id\":42,\"airline_code\":\"TK\",\"section_heading\":\"Delays and Disruptions\",\"source_path\":\"docs/policies/tk_turkish_airlines.md\",\"content\":\"Passengers experiencing delays of 2 hours or more receive hot meal service or airport dining vouchers. For involuntary delays of 6 hours or more connecting through Istanbul Airport (IST), eligible travelers are offered complimentary hotel accommodation or a guided Istanbul sightseeing tour with meals and transfers.\",\"rrf_score\":0.03278688524590164,\"rerank_score\":null,\"bm25_rank\":1,\"hnsw_rank\":1},{\"chunk_id\":41,\"airline_code\":\"TK\",\"section_heading\":\"Check-In Deadlines\",\"source_path\":\"docs/policies/tk_turkish_airlines.md\",\"content\":\"Online check-in opens 24 hours before departure and closes 90 minutes before scheduled departure. Airport check-in and bag drop close 45 minutes prior to departure for domestic flights and 60 minutes prior to departure for international flights. Passengers must reach the boarding gate at least 20 minutes before departure.\",\"rrf_score\":0.031754032258064516,\"rerank_score\":null,\"bm25_rank\":4,\"hnsw_rank\":2},{\"chunk_id\":39,\"airline_code\":\"TK\",\"section_heading\":\"Fare Classes\",\"source_path\":\"docs/policies/tk_turkish_airlines.md\",\"content\":\"Turkish Airlines markets three Economy bundles plus Business: - **EcoFly:** Entry Economy bundle with 15 kg checked baggage and strict change/refund terms. - **ExtraFly:** Mid-tier Economy bundle with 20 kg checked baggage, standard seat selection, and discounted change fees. - **PrimeFly:** Top Economy bundle with 23 kg checked baggage, preferred seat selection, fast-track where offered, free changes, and low-fee refunds. - **Business:** Lounge access, chef-inspired dining, 32 kg baggage, and flexible ticket rules.\",\"rrf_score\":0.031746031746031744,\"rerank_score\":null,\"bm25_rank\":3,\"hnsw_rank\":3},{\"chunk_id\":38,\"airline_code\":\"TK\",\"section_heading\":\"Checked Baggage\",\"source_path\":\"docs/policies/tk_turkish_airlines.md\",\"content\":\"On European and regional routes, Turkish Airlines applies the weight concept: EcoFly includes 15 kg, ExtraFly includes 20 kg, and PrimeFly includes 23 kg of checked baggage. Business Class includes 32 kg of checked baggage (or two pieces of 32 kg on piece-concept long-haul routes). Additional weight can be pre-purchased online in 5 kg increments.\",\"rrf_score\":0.03128054740957967,\"rerank_score\":null,\"bm25_rank\":2,\"hnsw_rank\":6},{\"chunk_id\":40,\"airline_code\":\"TK\",\"section_heading\":\"Changes and Refunds\",\"source_path\":\"docs/policies/tk_turkish_airlines.md\",\"content\":\"EcoFly tickets charge a €55 change fee plus fare difference and are non-refundable. ExtraFly tickets charge a €25 change fee plus fare difference and are non-refundable. PrimeFly tickets permit changes with a €0 fee and refunds with a €20 deduction when requested up to 12 hours before scheduled departure.\",\"rrf_score\":0.03076923076923077,\"rerank_score\":null,\"bm25_rank\":5,\"hnsw_rank\":5}]}"
+            }
+          ],
+          "error": null
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "pol_rag_dir_05",
+        "category": "direct_policy",
+        "turns": [
+          {
+            "message": "What are Iberia's refund rules for Comfort fares?",
+            "expected_tools": [
+              "airline_policy_qa"
+            ],
+            "expected_airline_code": "IB",
+            "require_citations": true
+          }
+        ]
+      },
+      "turn_traces": [
+        {
+          "final_output": "Iberia’s Comfort fares are fully refundable with no fee, provided the refund is requested at least 2 hours before the scheduled departure.  \n[IB:Changes and Refunds]",
+          "latency_seconds": 19.963,
+          "usage": {
+            "requests": 4,
+            "input_tokens": 3441,
+            "output_tokens": 435,
+            "total_tokens": 3876
+          },
+          "manager_tool_calls": [
+            {
+              "agent": "Flight search manager",
+              "name": "airline_policy_qa",
+              "arguments_raw": "{\"airline_code\":\"IBE\",\"query\":\"What are Iberia's refund rules for Comfort fares?\"}",
+              "arguments": {
+                "airline_code": "IBE",
+                "query": "What are Iberia's refund rules for Comfort fares?"
+              },
+              "output": "Iberia’s Comfort fares are fully refundable with no fee, provided the refund is requested at least 2 hours before the scheduled departure.  \n[IB:Changes and Refunds]"
+            }
+          ],
+          "specialist_tool_calls": [
+            {
+              "agent": "Airline policy QA agent",
+              "name": "search_airline_policies",
+              "arguments_raw": "{\"airline_code\":\"IB\",\"query\":\"refund rules for Comfort fares\",\"top_k\":5}",
+              "arguments": {
+                "airline_code": "IB",
+                "query": "refund rules for Comfort fares",
+                "top_k": 5
+              },
+              "output": "{\"chunks\":[{\"chunk_id\":22,\"airline_code\":\"IB\",\"section_heading\":\"Changes and Refunds\",\"source_path\":\"docs/policies/ib_iberia.md\",\"content\":\"Basic fares allow date changes for a €60 fee plus fare difference and are non-refundable. Optima fares allow changes for a €35 fee plus fare difference and refunds only as a travel voucher. Comfort fares allow €0 changes and a €0 refund fee when requested up to 2 hours before scheduled departure.\",\"rrf_score\":0.03278688524590164,\"rerank_score\":null,\"bm25_rank\":1,\"hnsw_rank\":1},{\"chunk_id\":21,\"airline_code\":\"IB\",\"section_heading\":\"Fare Classes\",\"source_path\":\"docs/policies/ib_iberia.md\",\"content\":\"Iberia sells three main Economy fare tiers alongside Business: - **Basic:** Lowest fare, 10 kg cabin bag plus personal item, no checked bag, paid seat selection. - **Optima:** Includes one 23 kg checked bag and free standard seat selection at booking. - **Comfort:** Includes one 23 kg checked bag, preferred seat, priority boarding, €0 changes, and €0 refunds. - **Business:** Lounge access, priority airport channels, two 32 kg checked bags, and complete flexibility.\",\"rrf_score\":0.03200204813108039,\"rerank_score\":null,\"bm25_rank\":3,\"hnsw_rank\":2},{\"chunk_id\":20,\"airline_code\":\"IB\",\"section_heading\":\"Checked Baggage\",\"source_path\":\"docs/policies/ib_iberia.md\",\"content\":\"Basic fares include zero checked bags; adding a 23 kg checked bag costs €30 online in advance or €55 at the airport desk. Optima and Comfort fares include one 23 kg checked bag. Business Class includes two checked bags of up to 32 kg each. Maximum linear dimensions per checked piece are 158 cm.\",\"rrf_score\":0.016129032258064516,\"rerank_score\":null,\"bm25_rank\":2,\"hnsw_rank\":null}]}"
+            }
+          ],
+          "error": null
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "pol_rag_cross_01",
+        "category": "cross_airline",
+        "turns": [
+          {
+            "message": "What is KLM's Economy Light change fee? Make sure not to confuse it with Air France.",
+            "expected_tools": [
+              "airline_policy_qa"
+            ],
+            "expected_airline_code": "KL",
+            "require_citations": true
+          }
+        ]
+      },
+      "turn_traces": [
+        {
+          "final_output": "For a KLM Economy Light ticket, any change to the booking incurs a **€65** fee plus the difference in fare. The ticket is non‑refundable.  \n[KL:Changes and Refunds]",
+          "latency_seconds": 20.041,
+          "usage": {
+            "requests": 4,
+            "input_tokens": 3630,
+            "output_tokens": 297,
+            "total_tokens": 3927
+          },
+          "manager_tool_calls": [
+            {
+              "agent": "Flight search manager",
+              "name": "airline_policy_qa",
+              "arguments_raw": "{\"airline_code\":\"KL\",\"query\":\"What is the change fee for KLM Economy Light?\"}",
+              "arguments": {
+                "airline_code": "KL",
+                "query": "What is the change fee for KLM Economy Light?"
+              },
+              "output": "For a KLM Economy Light ticket, any change to the booking incurs a €65 fee plus the difference in fare. The ticket is non‑refundable.  \n[KL:Changes and Refunds]"
+            }
+          ],
+          "specialist_tool_calls": [
+            {
+              "agent": "Airline policy QA agent",
+              "name": "search_airline_policies",
+              "arguments_raw": "{\"airline_code\":\"KL\",\"query\":\"change fee for KLM Economy Light\",\"top_k\":5}",
+              "arguments": {
+                "airline_code": "KL",
+                "query": "change fee for KLM Economy Light",
+                "top_k": 5
+              },
+              "output": "{\"chunks\":[{\"chunk_id\":28,\"airline_code\":\"KL\",\"section_heading\":\"Changes and Refunds\",\"source_path\":\"docs/policies/kl_klm.md\",\"content\":\"Economy Light tickets allow changes for a €65 fee plus fare difference and are non-refundable. Economy Standard tickets allow changes for a €30 fee and refunds for a €55 refund fee before departure. Economy Flex tickets qualify for €0 changes and a full refund with no cancellation fee before departure.\",\"rrf_score\":0.03252247488101534,\"rerank_score\":null,\"bm25_rank\":2,\"hnsw_rank\":1},{\"chunk_id\":27,\"airline_code\":\"KL\",\"section_heading\":\"Fare Classes\",\"source_path\":\"docs/policies/kl_klm.md\",\"content\":\"KLM offers the following core fare options: - **Economy Light:** Best value fare with 12 kg combined cabin baggage and paid extras. - **Economy Standard:** Includes one 23 kg checked bag and moderate change fees. - **Economy Flex:** Includes one 23 kg checked bag, free seat choice, SkyPriority boarding where offered, free changes, and full refund. - **Business:** Lounge access, two 32 kg bags, reserved empty middle seat in Europe, and complete flexibility.\",\"rrf_score\":0.032266458495966696,\"rerank_score\":null,\"bm25_rank\":1,\"hnsw_rank\":3},{\"chunk_id\":26,\"airline_code\":\"KL\",\"section_heading\":\"Checked Baggage\",\"source_path\":\"docs/policies/kl_klm.md\",\"content\":\"Economy Light fares include zero checked bags; adding a 23 kg checked bag costs €38 online or €60 at the airport. Economy Standard and Economy Flex fares include one 23 kg checked bag. Any Economy bag weighing between 23 kg and 32 kg incurs a €75 overweight fee. Business Class includes two checked bags of up to 32 kg each.\",\"rrf_score\":0.031754032258064516,\"rerank_score\":null,\"bm25_rank\":4,\"hnsw_rank\":2},{\"chunk_id\":30,\"airline_code\":\"KL\",\"section_heading\":\"Delays and Disruptions\",\"source_path\":\"docs/policies/kl_klm.md\",\"content\":\"Passengers delayed by 2 hours or more receive meal vouchers redeemable at airport outlets. KLM automatically rebooks missed connections onto the next available flight via the KLM app and self-service kiosks. For overnight delays of 5 hours or more, complimentary hotel accommodation, breakfast, and local transport are provided.\",\"rrf_score\":0.03149801587301587,\"rerank_score\":null,\"bm25_rank\":3,\"hnsw_rank\":4},{\"chunk_id\":25,\"airline_code\":\"KL\",\"section_heading\":\"Cabin Baggage\",\"source_path\":\"docs/policies/kl_klm.md\",\"content\":\"Economy passengers may carry one hand baggage item (maximum 55x35x25 cm) plus one accessory with a combined maximum weight of 12 kg. Business Class passengers are permitted two hand baggage items plus one accessory with a combined weight limit of 18 kg. Small musical instruments fitting within the 12 kg combined limit may replace the main cabin bag.\",\"rrf_score\":0.030536130536130537,\"rerank_score\":null,\"bm25_rank\":6,\"hnsw_rank\":5}]}"
+            }
+          ],
+          "error": null
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "pol_rag_cross_02",
+        "category": "cross_airline",
+        "turns": [
+          {
+            "message": "What is Air France's combined Economy cabin baggage weight limit? Do not cite KLM.",
+            "expected_tools": [
+              "airline_policy_qa"
+            ],
+            "expected_airline_code": "AF",
+            "require_citations": true
+          }
+        ]
+      },
+      "turn_traces": [
+        {
+          "final_output": "Air France’s policy allows Economy passengers to carry **one cabin bag and one personal accessory, with the combined weight of those items not exceeding 12 kg**【AF:Cabin Baggage】.",
+          "latency_seconds": 19.537,
+          "usage": {
+            "requests": 4,
+            "input_tokens": 3569,
+            "output_tokens": 403,
+            "total_tokens": 3972
+          },
+          "manager_tool_calls": [
+            {
+              "agent": "Flight search manager",
+              "name": "airline_policy_qa",
+              "arguments_raw": "{\"airline_code\":\"AF\",\"query\":\"combined Economy cabin baggage weight limit\"}",
+              "arguments": {
+                "airline_code": "AF",
+                "query": "combined Economy cabin baggage weight limit"
+              },
+              "output": "Economy passengers on Air France may bring one cabin bag and one personal accessory, with the **combined weight of those items not to exceed 12 kg**【AF:Cabin Baggage】"
+            }
+          ],
+          "specialist_tool_calls": [
+            {
+              "agent": "Airline policy QA agent",
+              "name": "search_airline_policies",
+              "arguments_raw": "{\"airline_code\":\"AF\",\"query\":\"combined Economy cabin baggage weight limit\",\"top_k\":5}",
+              "arguments": {
+                "airline_code": "AF",
+                "query": "combined Economy cabin baggage weight limit",
+                "top_k": 5
+              },
+              "output": "{\"chunks\":[{\"chunk_id\":7,\"airline_code\":\"AF\",\"section_heading\":\"Cabin Baggage\",\"source_path\":\"docs/policies/af_air_france.md\",\"content\":\"Economy passengers are allowed one cabin bag (maximum 55x35x25 cm) and one personal accessory with a combined maximum weight of 12 kg. Premium Economy and Business passengers may bring up to 18 kg combined across their cabin items. Liquid containers in cabin baggage must not exceed 100 ml each and must fit in a single transparent 1-liter bag.\",\"rrf_score\":0.03278688524590164,\"rerank_score\":null,\"bm25_rank\":1,\"hnsw_rank\":1},{\"chunk_id\":8,\"airline_code\":\"AF\",\"section_heading\":\"Checked Baggage\",\"source_path\":\"docs/policies/af_air_france.md\",\"content\":\"Economy Light fares exclude checked baggage; purchasing a 23 kg bag costs €40 online in advance or €65 at the airport. Economy Standard and Economy Flex fares include one 23 kg checked bag. Business Class includes two checked bags up to 32 kg each. Pieces exceeding 23 kg on Economy fares are charged an overweight fee at the counter.\",\"rrf_score\":0.03200204813108039,\"rerank_score\":null,\"bm25_rank\":3,\"hnsw_rank\":2},{\"chunk_id\":9,\"airline_code\":\"AF\",\"section_heading\":\"Fare Classes\",\"source_path\":\"docs/policies/af_air_france.md\",\"content\":\"Air France structures European fares as follows: - **Economy Light:** Lowest fare, 12 kg combined cabin allowance, no checked bag, restricted changes. - **Economy Standard:** Includes one 23 kg checked bag and paid flexibility for schedule changes. - **Economy Flex:** Includes one 23 kg checked bag, free standard seat selection, SkyPriority on selected routes, free changes, and full refundability. - **Business:** Lounge access, two 32 kg bags, gourmet dining, and full flexibility.\",\"rrf_score\":0.03200204813108039,\"rerank_score\":null,\"bm25_rank\":2,\"hnsw_rank\":3},{\"chunk_id\":10,\"airline_code\":\"AF\",\"section_heading\":\"Changes and Refunds\",\"source_path\":\"docs/policies/af_air_france.md\",\"content\":\"Economy Light tickets require a €70 change fee plus fare difference and are non-refundable (government airport taxes only). Economy Standard tickets incur a €35 change fee plus fare difference and are non-refundable. Economy Flex tickets permit €0 changes and a €0 refund fee if cancelled before scheduled departure.\",\"rrf_score\":0.03125,\"rerank_score\":null,\"bm25_rank\":4,\"hnsw_rank\":4}]}"
+            }
+          ],
+          "error": null
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "pol_rag_cross_03",
+        "category": "cross_airline",
+        "turns": [
+          {
+            "message": "What is the checked baggage allowance on Turkish Airlines EcoFly vs ExtraFly?",
+            "expected_tools": [
+              "airline_policy_qa"
+            ],
+            "expected_airline_code": "TK",
+            "require_citations": true
+          }
+        ]
+      },
+      "turn_traces": [
+        {
+          "final_output": "**Checked‑baggage limits on Turkish Airlines:**\n\n- **EcoFly fare:** 15 kg checked baggage  \n- **ExtraFly fare:** 20 kg checked baggage  \n\nThese limits are per passenger and apply to each trip on Turkish Airlines.",
+          "latency_seconds": 19.852,
+          "usage": {
+            "requests": 4,
+            "input_tokens": 3653,
+            "output_tokens": 549,
+            "total_tokens": 4202
+          },
+          "manager_tool_calls": [
+            {
+              "agent": "Flight search manager",
+              "name": "airline_policy_qa",
+              "arguments_raw": "{\"airline_code\":\"TK\",\"query\":\"checked baggage allowance Turkish Airlines EcoFly vs ExtraFly\"}",
+              "arguments": {
+                "airline_code": "TK",
+                "query": "checked baggage allowance Turkish Airlines EcoFly vs ExtraFly"
+              },
+              "output": "On Turkish Airlines’ economy fares, the checked‑baggage limits differ by bundle:\n\n- **EcoFly:** 15 kg checked baggage [TK:Checked Baggage] [TK:Fare Classes]  \n- **ExtraFly:** 20 kg checked baggage [TK:Checked Baggage] [TK:Fare Classes]"
+            }
+          ],
+          "specialist_tool_calls": [
+            {
+              "agent": "Airline policy QA agent",
+              "name": "search_airline_policies",
+              "arguments_raw": "{\"airline_code\":\"TK\",\"query\":\"checked baggage allowance Turkish Airlines EcoFly vs ExtraFly\",\"top_k\":5}",
+              "arguments": {
+                "airline_code": "TK",
+                "query": "checked baggage allowance Turkish Airlines EcoFly vs ExtraFly",
+                "top_k": 5
+              },
+              "output": "{\"chunks\":[{\"chunk_id\":38,\"airline_code\":\"TK\",\"section_heading\":\"Checked Baggage\",\"source_path\":\"docs/policies/tk_turkish_airlines.md\",\"content\":\"On European and regional routes, Turkish Airlines applies the weight concept: EcoFly includes 15 kg, ExtraFly includes 20 kg, and PrimeFly includes 23 kg of checked baggage. Business Class includes 32 kg of checked baggage (or two pieces of 32 kg on piece-concept long-haul routes). Additional weight can be pre-purchased online in 5 kg increments.\",\"rrf_score\":0.03278688524590164,\"rerank_score\":null,\"bm25_rank\":1,\"hnsw_rank\":1},{\"chunk_id\":39,\"airline_code\":\"TK\",\"section_heading\":\"Fare Classes\",\"source_path\":\"docs/policies/tk_turkish_airlines.md\",\"content\":\"Turkish Airlines markets three Economy bundles plus Business: - **EcoFly:** Entry Economy bundle with 15 kg checked baggage and strict change/refund terms. - **ExtraFly:** Mid-tier Economy bundle with 20 kg checked baggage, standard seat selection, and discounted change fees. - **PrimeFly:** Top Economy bundle with 23 kg checked baggage, preferred seat selection, fast-track where offered, free changes, and low-fee refunds. - **Business:** Lounge access, chef-inspired dining, 32 kg baggage, and flexible ticket rules.\",\"rrf_score\":0.03225806451612903,\"rerank_score\":null,\"bm25_rank\":2,\"hnsw_rank\":2},{\"chunk_id\":40,\"airline_code\":\"TK\",\"section_heading\":\"Changes and Refunds\",\"source_path\":\"docs/policies/tk_turkish_airlines.md\",\"content\":\"EcoFly tickets charge a €55 change fee plus fare difference and are non-refundable. ExtraFly tickets charge a €25 change fee plus fare difference and are non-refundable. PrimeFly tickets permit changes with a €0 fee and refunds with a €20 deduction when requested up to 12 hours before scheduled departure.\",\"rrf_score\":0.031746031746031744,\"rerank_score\":null,\"bm25_rank\":3,\"hnsw_rank\":3},{\"chunk_id\":37,\"airline_code\":\"TK\",\"section_heading\":\"Cabin Baggage\",\"source_path\":\"docs/policies/tk_turkish_airlines.md\",\"content\":\"Economy Class passengers may bring one cabin bag up to 8 kg (maximum 55x40x23 cm) plus one personal item up to 4 kg. Business Class passengers may bring two cabin bags up to 8 kg each plus one personal item. Fragile electronics and travel documents should remain inside the personal item at all times.\",\"rrf_score\":0.03125,\"rerank_score\":null,\"bm25_rank\":4,\"hnsw_rank\":4}]}"
+            }
+          ],
+          "error": null
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "pol_rag_multi_01",
+        "category": "multi_turn_combined",
+        "turns": [
+          {
+            "message": "Find the cheapest flight from Athens to London under 300 EUR.",
+            "expected_tools": [
+              "exact_flight_search"
+            ],
+            "require_citations": false
+          },
+          {
+            "message": "What is the Economy cabin baggage policy for the airline on the cheapest option?",
+            "expected_tools": [
+              "airline_policy_qa"
+            ],
+            "airline_from_previous_offers": true,
+            "require_citations": true
+          }
+        ]
+      },
+      "turn_traces": [
+        {
+          "final_output": "Here are the cheapest flight options from Athens to London that fit your budget of up to €300:\n\n**1.**  \n- **Price:** €99.17  \n- **Cabin:** Premium Economy  \n- **Airline:** Air France (AF)  \n- **Flight:** AF 281  \n- **Itinerary:**  \n  - **Departure:** Athens (ATH) – 2026‑12‑19 T11:45:00 Z  \n  - **Arrival:** London (LHR) – 2026‑12‑19 T17:00:00 Z  \n\nOnly 3 seats are currently available, and the fare is non‑refundable. Checked baggage is not included.\n\nLet me know if you'd like more options or if you'd like to book this flight!",
+          "latency_seconds": 13.467,
+          "usage": {
+            "requests": 3,
+            "input_tokens": 2583,
+            "output_tokens": 449,
+            "total_tokens": 3032
+          },
+          "manager_tool_calls": [
+            {
+              "agent": "Flight search manager",
+              "name": "exact_flight_search",
+              "arguments_raw": "{\"departure\":\"Athens\",\"departure_type\":\"city\",\"destination\":\"London\",\"destination_type\":\"city\",\"max_price\":\"300\"}",
+              "arguments": {
+                "departure": "Athens",
+                "departure_type": "city",
+                "destination": "London",
+                "destination_type": "city",
+                "max_price": "300"
+              },
+              "output": "{\"offers\":[{\"offer_id\":1755,\"price\":\"99.17\",\"currency\":\"EUR\",\"cabin\":\"premium_economy\",\"available_seats\":3,\"refundable\":false,\"checked_baggage\":false,\"itineraries\":[{\"direction\":\"outbound\",\"segments\":[{\"origin\":{\"airport_code\":\"ATH\",\"city\":\"Athens\"},\"destination\":{\"airport_code\":\"LHR\",\"city\":\"London\"},\"airline_code\":\"AF\",\"flight_number\":\"AF281\",\"departure_time\":\"2026-12-19T11:45:00Z\",\"arrival_time\":\"2026-12-19T17:00:00Z\",\"segment_order\":1}]}]}]}"
+            }
+          ],
+          "specialist_tool_calls": [
+            {
+              "agent": "Exact flight query agent",
+              "name": "search_exact_flights",
+              "arguments_raw": "{\"departure\":\"Athens\",\"departure_type\":\"city\",\"destination\":\"London\",\"destination_type\":\"city\",\"max_price\":\"300\"}",
+              "arguments": {
+                "departure": "Athens",
+                "departure_type": "city",
+                "destination": "London",
+                "destination_type": "city",
+                "max_price": "300"
+              },
+              "output": "{\"offers\":[{\"offer_id\":1755,\"price\":\"99.17\",\"currency\":\"EUR\",\"cabin\":\"premium_economy\",\"available_seats\":3,\"refundable\":false,\"checked_baggage\":false,\"itineraries\":[{\"direction\":\"outbound\",\"segments\":[{\"origin\":{\"airport_code\":\"ATH\",\"city\":\"Athens\"},\"destination\":{\"airport_code\":\"LHR\",\"city\":\"London\"},\"airline_code\":\"AF\",\"flight_number\":\"AF281\",\"departure_time\":\"2026-12-19T11:45:00Z\",\"arrival_time\":\"2026-12-19T17:00:00Z\",\"segment_order\":1}]}]}]}"
+            }
+          ],
+          "error": null
+        },
+        {
+          "final_output": "**Air France Economy cabin baggage policy**\n\n- One cabin bag up to 55 × 35 × 25 cm and one personal item.  \n- The combined weight of the cabin bag and personal item must not exceed **12 kg**.  \n- All liquid containers must be ≤ 100 ml each and must fit in a single transparent 1‑liter bag.  \n\n[AF:Cabin Baggage]",
+          "latency_seconds": 19.555,
+          "usage": {
+            "requests": 4,
+            "input_tokens": 4560,
+            "output_tokens": 387,
+            "total_tokens": 4947
+          },
+          "manager_tool_calls": [
+            {
+              "agent": "Flight search manager",
+              "name": "airline_policy_qa",
+              "arguments_raw": "{\"airline_code\":\"AF\",\"query\":\"Economy cabin baggage policy\"}",
+              "arguments": {
+                "airline_code": "AF",
+                "query": "Economy cabin baggage policy"
+              },
+              "output": "Economy cabin baggage: one cabin bag up to 55 × 35 × 25 cm and one personal item; together they may weigh no more than 12 kg.  Liquid containers must be ≤ 100 ml each and fit in a single transparent 1‑liter bag. [AF:Cabin Baggage]"
+            }
+          ],
+          "specialist_tool_calls": [
+            {
+              "agent": "Airline policy QA agent",
+              "name": "search_airline_policies",
+              "arguments_raw": "{\"airline_code\":\"AF\",\"query\":\"Economy cabin baggage policy\",\"top_k\":5}",
+              "arguments": {
+                "airline_code": "AF",
+                "query": "Economy cabin baggage policy",
+                "top_k": 5
+              },
+              "output": "{\"chunks\":[{\"chunk_id\":7,\"airline_code\":\"AF\",\"section_heading\":\"Cabin Baggage\",\"source_path\":\"docs/policies/af_air_france.md\",\"content\":\"Economy passengers are allowed one cabin bag (maximum 55x35x25 cm) and one personal accessory with a combined maximum weight of 12 kg. Premium Economy and Business passengers may bring up to 18 kg combined across their cabin items. Liquid containers in cabin baggage must not exceed 100 ml each and must fit in a single transparent 1-liter bag.\",\"rrf_score\":0.03278688524590164,\"rerank_score\":null,\"bm25_rank\":1,\"hnsw_rank\":1},{\"chunk_id\":8,\"airline_code\":\"AF\",\"section_heading\":\"Checked Baggage\",\"source_path\":\"docs/policies/af_air_france.md\",\"content\":\"Economy Light fares exclude checked baggage; purchasing a 23 kg bag costs €40 online in advance or €65 at the airport. Economy Standard and Economy Flex fares include one 23 kg checked bag. Business Class includes two checked bags up to 32 kg each. Pieces exceeding 23 kg on Economy fares are charged an overweight fee at the counter.\",\"rrf_score\":0.03225806451612903,\"rerank_score\":null,\"bm25_rank\":2,\"hnsw_rank\":2},{\"chunk_id\":9,\"airline_code\":\"AF\",\"section_heading\":\"Fare Classes\",\"source_path\":\"docs/policies/af_air_france.md\",\"content\":\"Air France structures European fares as follows: - **Economy Light:** Lowest fare, 12 kg combined cabin allowance, no checked bag, restricted changes. - **Economy Standard:** Includes one 23 kg checked bag and paid flexibility for schedule changes. - **Economy Flex:** Includes one 23 kg checked bag, free standard seat selection, SkyPriority on selected routes, free changes, and full refundability. - **Business:** Lounge access, two 32 kg bags, gourmet dining, and full flexibility.\",\"rrf_score\":0.031746031746031744,\"rerank_score\":null,\"bm25_rank\":3,\"hnsw_rank\":3},{\"chunk_id\":10,\"airline_code\":\"AF\",\"section_heading\":\"Changes and Refunds\",\"source_path\":\"docs/policies/af_air_france.md\",\"content\":\"Economy Light tickets require a €70 change fee plus fare difference and are non-refundable (government airport taxes only). Economy Standard tickets incur a €35 change fee plus fare difference and are non-refundable. Economy Flex tickets permit €0 changes and a €0 refund fee if cancelled before scheduled departure.\",\"rrf_score\":0.03125,\"rerank_score\":null,\"bm25_rank\":4,\"hnsw_rank\":4}]}"
+            }
+          ],
+          "error": null
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "pol_rag_multi_02",
+        "category": "multi_turn_combined",
+        "turns": [
+          {
+            "message": "Find flights from LHR to CDG up to 400 EUR.",
+            "expected_tools": [
+              "exact_flight_search"
+            ],
+            "require_citations": false
+          },
+          {
+            "message": "What are that airline's change and refund rules for its most flexible Economy fare?",
+            "expected_tools": [
+              "airline_policy_qa"
+            ],
+            "airline_from_previous_offers": true,
+            "require_citations": true
+          }
+        ]
+      },
+      "turn_traces": [
+        {
+          "final_output": "Here are the flight offers from London Heathrow (LHR) to Paris Charles‑de‑Gaulle (CDG) that cost **EUR 400 or less**:\n\n| # | Price | Cabin | Airline | Flight | Dep. (LHR) | Arr. (CDG) | Return Flight | Dep. (CDG) | Arr. (LHR) | Baggage | Refundable |\n|---|-------|-------|---------|--------|------------|------------|---------------|------------|------------|---------|------------|\n| 1 | **EUR 167.06** | Business | KLM (KL) | 1943 | 2026‑12‑25T23:00:00Z | 2026‑12‑26T00:45:00Z | 9319 | 2026‑12‑31T00:45:00Z | 2026‑12‑31T01:45:00Z | None | No |\n| 2 | **EUR 201.54** | Business | Turkish Airlines (TK) | 4136 | 2026‑12‑24T21:00:00Z | 2026‑12‑25T01:30:00Z | — | — | — | — | Checked baggage included | Yes |\n\nAll prices are in EUR.  \nLet me know if you’d like to see more options or adjust any criteria!",
+          "latency_seconds": 13.739,
+          "usage": {
+            "requests": 3,
+            "input_tokens": 2803,
+            "output_tokens": 604,
+            "total_tokens": 3407
+          },
+          "manager_tool_calls": [
+            {
+              "agent": "Flight search manager",
+              "name": "exact_flight_search",
+              "arguments_raw": "{\"departure\":\"LHR\",\"departure_type\":\"airport\",\"destination\":\"CDG\",\"destination_type\":\"airport\",\"max_price\":\"400\"}",
+              "arguments": {
+                "departure": "LHR",
+                "departure_type": "airport",
+                "destination": "CDG",
+                "destination_type": "airport",
+                "max_price": "400"
+              },
+              "output": "{\"offers\":[{\"offer_id\":1167,\"price\":\"167.06\",\"currency\":\"EUR\",\"cabin\":\"business\",\"available_seats\":13,\"refundable\":false,\"checked_baggage\":false,\"itineraries\":[{\"direction\":\"outbound\",\"segments\":[{\"origin\":{\"airport_code\":\"LHR\",\"city\":\"London\"},\"destination\":{\"airport_code\":\"CDG\",\"city\":\"Paris\"},\"airline_code\":\"KL\",\"flight_number\":\"KL1943\",\"departure_time\":\"2026-12-25T23:00:00Z\",\"arrival_time\":\"2026-12-26T00:45:00Z\",\"segment_order\":1}]},{\"direction\":\"return\",\"segments\":[{\"origin\":{\"airport_code\":\"CDG\",\"city\":\"Paris\"},\"destination\":{\"airport_code\":\"LHR\",\"city\":\"London\"},\"airline_code\":\"KL\",\"flight_number\":\"KL9319\",\"departure_time\":\"2026-12-31T00:45:00Z\",\"arrival_time\":\"2026-12-31T01:45:00Z\",\"segment_order\":1}]}]},{\"offer_id\":1886,\"price\":\"201.54\",\"currency\":\"EUR\",\"cabin\":\"business\",\"available_seats\":5,\"refundable\":true,\"checked_baggage\":true,\"itineraries\":[{\"direction\":\"outbound\",\"segments\":[{\"origin\":{\"airport_code\":\"LHR\",\"city\":\"London\"},\"destination\":{\"airport_code\":\"CDG\",\"city\":\"Paris\"},\"airline_code\":\"TK\",\"flight_number\":\"TK4136\",\"departure_time\":\"2026-12-24T21:00:00Z\",\"arrival_time\":\"2026-12-25T01:30:00Z\",\"segment_order\":1}]}]}]}"
+            }
+          ],
+          "specialist_tool_calls": [
+            {
+              "agent": "Exact flight query agent",
+              "name": "search_exact_flights",
+              "arguments_raw": "{\"departure\":\"LHR\",\"departure_type\":\"airport\",\"destination\":\"CDG\",\"destination_type\":\"airport\",\"max_price\":\"400\"}",
+              "arguments": {
+                "departure": "LHR",
+                "departure_type": "airport",
+                "destination": "CDG",
+                "destination_type": "airport",
+                "max_price": "400"
+              },
+              "output": "{\"offers\":[{\"offer_id\":1167,\"price\":\"167.06\",\"currency\":\"EUR\",\"cabin\":\"business\",\"available_seats\":13,\"refundable\":false,\"checked_baggage\":false,\"itineraries\":[{\"direction\":\"outbound\",\"segments\":[{\"origin\":{\"airport_code\":\"LHR\",\"city\":\"London\"},\"destination\":{\"airport_code\":\"CDG\",\"city\":\"Paris\"},\"airline_code\":\"KL\",\"flight_number\":\"KL1943\",\"departure_time\":\"2026-12-25T23:00:00Z\",\"arrival_time\":\"2026-12-26T00:45:00Z\",\"segment_order\":1}]},{\"direction\":\"return\",\"segments\":[{\"origin\":{\"airport_code\":\"CDG\",\"city\":\"Paris\"},\"destination\":{\"airport_code\":\"LHR\",\"city\":\"London\"},\"airline_code\":\"KL\",\"flight_number\":\"KL9319\",\"departure_time\":\"2026-12-31T00:45:00Z\",\"arrival_time\":\"2026-12-31T01:45:00Z\",\"segment_order\":1}]}]},{\"offer_id\":1886,\"price\":\"201.54\",\"currency\":\"EUR\",\"cabin\":\"business\",\"available_seats\":5,\"refundable\":true,\"checked_baggage\":true,\"itineraries\":[{\"direction\":\"outbound\",\"segments\":[{\"origin\":{\"airport_code\":\"LHR\",\"city\":\"London\"},\"destination\":{\"airport_code\":\"CDG\",\"city\":\"Paris\"},\"airline_code\":\"TK\",\"flight_number\":\"TK4136\",\"departure_time\":\"2026-12-24T21:00:00Z\",\"arrival_time\":\"2026-12-25T01:30:00Z\",\"segment_order\":1}]}]}]}"
+            }
+          ],
+          "error": null
+        },
+        {
+          "final_output": "Which airline would you like the change‑and‑refund rules for?  \n(For example, KLM – “KL” or Turkish Airlines – “TK”)",
+          "latency_seconds": 0.489,
+          "usage": {
+            "requests": 1,
+            "input_tokens": 1806,
+            "output_tokens": 257,
+            "total_tokens": 2063
+          },
+          "manager_tool_calls": [],
+          "specialist_tool_calls": [],
+          "error": null
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "pol_rag_multi_03",
+        "category": "multi_turn_combined",
+        "turns": [
+          {
+            "message": "Search for a warm Mediterranean island flight from Athens up to 500 EUR.",
+            "expected_tools": [
+              "hybrid_flight_search"
+            ],
+            "require_citations": false
+          },
+          {
+            "message": "How early does online check-in open for the top result's airline?",
+            "expected_tools": [
+              "airline_policy_qa"
+            ],
+            "airline_from_previous_offers": true,
+            "require_citations": true
+          }
+        ]
+      },
+      "turn_traces": [
+        {
+          "final_output": "Here are some flight options from Athens to warm Mediterranean islands that fit your budget of up to €500 EUR:\n\n| # | Destination | Price (€) | Cabin | Outbound flight | Return flight (if any) |\n|---|-------------|-----------|-------|-----------------|------------------------|\n| 1 | Malta (Luqa) | 69.43 | Business | ATH → MLA: LH 5214 – dep 23:45 Feb 11, arr 04:00 Feb 12 | — |\n| 2 | Barcelona (a gateway to the Balearic islands) | 47.77 | Premium‑economy | ATH → BCN: AF 9315 – dep 22:15 Mar 7, arr 00:15 Mar 8 | BCN → ATH: A3 6056 – dep 00:15 Mar 11, arr 05:45 Mar 11 |\n| 3 | Rome (a short hop to nearby islands such as Sicily or Capri) | 211.33 | Business | ATH → FCO: LH 2046 – dep 05:00 Feb 3, arr 07:00 Feb 3 | FCO → ATH: BA 1568 – dep 07:00 Feb 13, arr 09:45 Feb 13 |\n\nAll prices are quoted in euros. The flights are listed in ascending order of price. If you’d like to see more options, adjust the destination, or explore a different budget, just let me know!",
+          "latency_seconds": 14.898,
+          "usage": {
+            "requests": 3,
+            "input_tokens": 4633,
+            "output_tokens": 563,
+            "total_tokens": 5196
+          },
+          "manager_tool_calls": [
+            {
+              "agent": "Flight search manager",
+              "name": "hybrid_flight_search",
+              "arguments_raw": "{\"departure\":\"Athens\",\"departure_type\":\"city\",\"destination_description\":\"warm Mediterranean island\",\"max_price\":\"500\"}",
+              "arguments": {
+                "departure": "Athens",
+                "departure_type": "city",
+                "destination_description": "warm Mediterranean island",
+                "max_price": "500"
+              },
+              "output": "{\"offers\":[{\"offer_id\":1579,\"price\":\"69.43\",\"currency\":\"EUR\",\"cabin\":\"business\",\"available_seats\":18,\"refundable\":true,\"checked_baggage\":true,\"itineraries\":[{\"direction\":\"outbound\",\"segments\":[{\"origin\":{\"airport_code\":\"ATH\",\"city\":\"Athens\"},\"destination\":{\"airport_code\":\"MLA\",\"city\":\"Luqa\"},\"airline_code\":\"LH\",\"flight_number\":\"LH5214\",\"departure_time\":\"2027-02-11T23:45:00Z\",\"arrival_time\":\"2027-02-12T04:00:00Z\",\"segment_order\":1}]}],\"destination_id\":4,\"rrf_score\":0.03278688524590164,\"bm25_rank\":1,\"hnsw_rank\":1},{\"offer_id\":1456,\"price\":\"47.77\",\"currency\":\"EUR\",\"cabin\":\"premium_economy\",\"available_seats\":11,\"refundable\":true,\"checked_baggage\":true,\"itineraries\":[{\"direction\":\"outbound\",\"segments\":[{\"origin\":{\"airport_code\":\"ATH\",\"city\":\"Athens\"},\"destination\":{\"airport_code\":\"BCN\",\"city\":\"Barcelona\"},\"airline_code\":\"AF\",\"flight_number\":\"AF9315\",\"departure_time\":\"2027-03-07T22:15:00Z\",\"arrival_time\":\"2027-03-08T00:15:00Z\",\"segment_order\":1}]},{\"direction\":\"return\",\"segments\":[{\"origin\":{\"airport_code\":\"BCN\",\"city\":\"Barcelona\"},\"destination\":{\"airport_code\":\"ATH\",\"city\":\"Athens\"},\"airline_code\":\"A3\",\"flight_number\":\"A36056\",\"departure_time\":\"2027-03-11T00:15:00Z\",\"arrival_time\":\"2027-03-11T05:45:00Z\",\"segment_order\":1}]}],\"destination_id\":3,\"rrf_score\":0.03225806451612903,\"bm25_rank\":2,\"hnsw_rank\":2},{\"offer_id\":1452,\"price\":\"211.33\",\"currency\":\"EUR\",\"cabin\":\"business\",\"available_seats\":11,\"refundable\":false,\"checked_baggage\":true,\"itineraries\":[{\"direction\":\"outbound\",\"segments\":[{\"origin\":{\"airport_code\":\"ATH\",\"city\":\"Athens\"},\"destination\":{\"airport_code\":\"FCO\",\"city\":\"Rome\"},\"airline_code\":\"LH\",\"flight_number\":\"LH2046\",\"departure_time\":\"2027-02-03T05:00:00Z\",\"arrival_time\":\"2027-02-03T07:00:00Z\",\"segment_order\":1}]},{\"direction\":\"return\",\"segments\":[{\"origin\":{\"airport_code\":\"FCO\",\"city\":\"Rome\"},\"destination\":{\"airport_code\":\"ATH\",\"city\":\"Athens\"},\"airline_code\":\"BA\",\"flight_number\":\"BA1568\",\"departure_time\":\"2027-02-13T07:00:00Z\",\"arrival_time\":\"2027-02-13T09:45:00Z\",\"segment_order\":1}]}],\"destination_id\":2,\"rrf_score\":0.015873015873015872,\"bm25_rank\":null,\"hnsw_rank\":3},{\"offer_id\":1281,\"price\":\"114.06\",\"currency\":\"EUR\",\"cabin\":\"economy\",\"available_seats\":16,\"refundable\":true,\"checked_baggage\":true,\"itineraries\":[{\"direction\":\"outbound\",\"segments\":[{\"origin\":{\"airport_code\":\"ATH\",\"city\":\"Athens\"},\"destination\":{\"airport_code\":\"JFK\",\"city\":\"New York\"},\"airline_code\":\"IB\",\"flight_number\":\"IB9866\",\"departure_time\":\"2027-03-10T10:45:00Z\",\"arrival_time\":\"2027-03-10T15:00:00Z\",\"segment_order\":1},{\"origin\":{\"airport_code\":\"JFK\",\"city\":\"New York\"},\"destination\":{\"airport_code\":\"CDG\",\"city\":\"Paris\"},\"airline_code\":\"IB\",\"flight_number\":\"IB5544\",\"departure_time\":\"2027-03-10T19:30:00Z\",\"arrival_time\":\"2027-03-10T23:00:00Z\",\"segment_order\":2}]}],\"destination_id\":5,\"rrf_score\":0.015625,\"bm25_rank\":null,\"hnsw_rank\":4},{\"offer_id\":1694,\"price\":\"148.65\",\"currency\":\"EUR\",\"cabin\":\"premium_economy\",\"available_seats\":3,\"refundable\":true,\"checked_baggage\":true,\"itineraries\":[{\"direction\":\"outbound\",\"segments\":[{\"origin\":{\"airport_code\":\"ATH\",\"city\":\"Athens\"},\"destination\":{\"airport_code\":\"BER\",\"city\":\"Berlin\"},\"airline_code\":\"TK\",\"flight_number\":\"TK5689\",\"departure_time\":\"2026-11-06T03:15:00Z\",\"arrival_time\":\"2026-11-06T04:15:00Z\",\"segment_order\":1},{\"origin\":{\"airport_code\":\"BER\",\"city\":\"Berlin\"},\"destination\":{\"airport_code\":\"AMS\",\"city\":\"Amsterdam\"},\"airline_code\":\"TK\",\"flight_number\":\"TK5521\",\"departure_time\":\"2026-11-06T05:15:00Z\",\"arrival_time\":\"2026-11-06T11:00:00Z\",\"segment_order\":2}]}],\"destination_id\":6,\"rrf_score\":0.015384615384615385,\"bm25_rank\":null,\"hnsw_rank\":5},{\"offer_id\":1183,\"price\":\"206.46\",\"currency\":\"EUR\",\"cabin\":\"economy\",\"available_seats\":16,\"refundable\":true,\"checked_baggage\":true,\"itineraries\":[{\"direction\":\"outbound\",\"segments\":[{\"origin\":{\"airport_code\":\"ATH\",\"city\":\"Athens\"},\"destination\":{\"airport_code\":\"MLA\",\"city\":\"Luqa\"},\"airline_code\":\"TK\",\"flight_number\":\"TK6813\",\"departure_time\":\"2027-03-12T03:30:00Z\",\"arrival_time\":\"2027-03-12T06:00:00Z\",\"segment_order\":1},{\"origin\":{\"airport_code\":\"MLA\",\"city\":\"Luqa\"},\"destination\":{\"airport_code\":\"JFK\",\"city\":\"New York\"},\"airline_code\":\"TK\",\"flight_number\":\"TK3502\",\"departure_time\":\"2027-03-12T09:00:00Z\",\"arrival_time\":\"2027-03-12T10:45:00Z\",\"segment_order\":2}]}],\"destination_id\":9,\"rrf_score\":0.015151515151515152,\"bm25_rank\":null,\"hnsw_rank\":6},{\"offer_id\":1146,\"price\":\"166.12\",\"currency\":\"EUR\",\"cabin\":\"premium_economy\",\"available_seats\":1,\"refundable\":false,\"checked_baggage\":true,\"itineraries\":[{\"direction\":\"outbound\",\"segments\":[{\"origin\":{\"airport_code\":\"ATH\",\"city\":\"Athens\"},\"destination\":{\"airport_code\":\"IST\",\"city\":\"Istanbul\"},\"airline_code\":\"BA\",\"flight_number\":\"BA7700\",\"departure_time\":\"2026-12-16T09:30:00Z\",\"arrival_time\":\"2026-12-16T12:45:00Z\",\"segment_order\":1}]},{\"direction\":\"return\",\"segments\":[{\"origin\":{\"airport_code\":\"IST\",\"city\":\"Istanbul\"},\"destination\":{\"airport_code\":\"ATH\",\"city\":\"Athens\"},\"airline_code\":\"TK\",\"flight_number\":\"TK2566\",\"departure_time\":\"2026-12-26T12:45:00Z\",\"arrival_time\":\"2026-12-26T18:00:00Z\",\"segment_order\":1}]}],\"destination_id\":8,\"rrf_score\":0.014925373134328358,\"bm25_rank\":null,\"hnsw_rank\":7},{\"offer_id\":1939,\"price\":\"100.49\",\"currency\":\"EUR\",\"cabin\":\"economy\",\"available_seats\":17,\"refundable\":true,\"checked_baggage\":false,\"itineraries\":[{\"direction\":\"outbound\",\"segments\":[{\"origin\":{\"airport_code\":\"ATH\",\"city\":\"Athens\"},\"destination\":{\"airport_code\":\"BER\",\"city\":\"Berlin\"},\"airline_code\":\"BA\",\"flight_number\":\"BA6585\",\"departure_time\":\"2027-01-08T22:15:00Z\",\"arrival_time\":\"2027-01-09T02:45:00Z\",\"segment_order\":1}]},{\"direction\":\"return\",\"segments\":[{\"origin\":{\"airport_code\":\"BER\",\"city\":\"Berlin\"},\"destination\":{\"airport_code\":\"FCO\",\"city\":\"Rome\"},\"airline_code\":\"TK\",\"flight_number\":\"TK7630\",\"departure_time\":\"2027-01-22T02:45:00Z\",\"arrival_time\":\"2027-01-22T07:30:00Z\",\"segment_order\":1},{\"origin\":{\"airport_code\":\"FCO\",\"city\":\"Rome\"},\"destination\":{\"airport_code\":\"ATH\",\"city\":\"Athens\"},\"airline_code\":\"TK\",\"flight_number\":\"TK8902\",\"departure_time\":\"2027-01-22T10:45:00Z\",\"arrival_time\":\"2027-01-22T15:45:00Z\",\"segment_order\":2}]}],\"destination_id\":7,\"rrf_score\":0.014705882352941176,\"bm25_rank\":null,\"hnsw_rank\":8},{\"offer_id\":1003,\"price\":\"277.47\",\"currency\":\"EUR\",\"cabin\":\"premium_economy\",\"available_seats\":7,\"refundable\":false,\"checked_baggage\":true,\"itineraries\":[{\"direction\":\"outbound\",\"segments\":[{\"origin\":{\"airport_code\":\"ATH\",\"city\":\"Athens\"},\"destination\":{\"airport_code\":\"HND\",\"city\":\"Tokyo\"},\"airline_code\":\"KL\",\"flight_number\":\"KL2777\",\"departure_time\":\"2026-12-15T14:30:00Z\",\"arrival_time\":\"2026-12-15T19:45:00Z\",\"segment_order\":1}]},{\"direction\":\"return\",\"segments\":[{\"origin\":{\"airport_code\":\"HND\",\"city\":\"Tokyo\"},\"destination\":{\"airport_code\":\"ATH\",\"city\":\"Athens\"},\"airline_code\":\"LH\",\"flight_number\":\"LH1016\",\"departure_time\":\"2026-12-22T19:45:00Z\",\"arrival_time\":\"2026-12-22T22:15:00Z\",\"segment_order\":1}]}],\"destination_id\":10,\"rrf_score\":0.014492753623188406,\"bm25_rank\":null,\"hnsw_rank\":9}]}"
+            }
+          ],
+          "specialist_tool_calls": [
+            {
+              "agent": "Hybrid flight query agent",
+              "name": "search_hybrid_flights",
+              "arguments_raw": "{\"departure\":\"Athens\",\"departure_type\":\"city\",\"destination_description\":\"warm Mediterranean island\",\"max_price\":\"500\"}",
+              "arguments": {
+                "departure": "Athens",
+                "departure_type": "city",
+                "destination_description": "warm Mediterranean island",
+                "max_price": "500"
+              },
+              "output": "{\"offers\":[{\"offer_id\":1579,\"price\":\"69.43\",\"currency\":\"EUR\",\"cabin\":\"business\",\"available_seats\":18,\"refundable\":true,\"checked_baggage\":true,\"itineraries\":[{\"direction\":\"outbound\",\"segments\":[{\"origin\":{\"airport_code\":\"ATH\",\"city\":\"Athens\"},\"destination\":{\"airport_code\":\"MLA\",\"city\":\"Luqa\"},\"airline_code\":\"LH\",\"flight_number\":\"LH5214\",\"departure_time\":\"2027-02-11T23:45:00Z\",\"arrival_time\":\"2027-02-12T04:00:00Z\",\"segment_order\":1}]}],\"destination_id\":4,\"rrf_score\":0.03278688524590164,\"bm25_rank\":1,\"hnsw_rank\":1},{\"offer_id\":1456,\"price\":\"47.77\",\"currency\":\"EUR\",\"cabin\":\"premium_economy\",\"available_seats\":11,\"refundable\":true,\"checked_baggage\":true,\"itineraries\":[{\"direction\":\"outbound\",\"segments\":[{\"origin\":{\"airport_code\":\"ATH\",\"city\":\"Athens\"},\"destination\":{\"airport_code\":\"BCN\",\"city\":\"Barcelona\"},\"airline_code\":\"AF\",\"flight_number\":\"AF9315\",\"departure_time\":\"2027-03-07T22:15:00Z\",\"arrival_time\":\"2027-03-08T00:15:00Z\",\"segment_order\":1}]},{\"direction\":\"return\",\"segments\":[{\"origin\":{\"airport_code\":\"BCN\",\"city\":\"Barcelona\"},\"destination\":{\"airport_code\":\"ATH\",\"city\":\"Athens\"},\"airline_code\":\"A3\",\"flight_number\":\"A36056\",\"departure_time\":\"2027-03-11T00:15:00Z\",\"arrival_time\":\"2027-03-11T05:45:00Z\",\"segment_order\":1}]}],\"destination_id\":3,\"rrf_score\":0.03225806451612903,\"bm25_rank\":2,\"hnsw_rank\":2},{\"offer_id\":1452,\"price\":\"211.33\",\"currency\":\"EUR\",\"cabin\":\"business\",\"available_seats\":11,\"refundable\":false,\"checked_baggage\":true,\"itineraries\":[{\"direction\":\"outbound\",\"segments\":[{\"origin\":{\"airport_code\":\"ATH\",\"city\":\"Athens\"},\"destination\":{\"airport_code\":\"FCO\",\"city\":\"Rome\"},\"airline_code\":\"LH\",\"flight_number\":\"LH2046\",\"departure_time\":\"2027-02-03T05:00:00Z\",\"arrival_time\":\"2027-02-03T07:00:00Z\",\"segment_order\":1}]},{\"direction\":\"return\",\"segments\":[{\"origin\":{\"airport_code\":\"FCO\",\"city\":\"Rome\"},\"destination\":{\"airport_code\":\"ATH\",\"city\":\"Athens\"},\"airline_code\":\"BA\",\"flight_number\":\"BA1568\",\"departure_time\":\"2027-02-13T07:00:00Z\",\"arrival_time\":\"2027-02-13T09:45:00Z\",\"segment_order\":1}]}],\"destination_id\":2,\"rrf_score\":0.015873015873015872,\"bm25_rank\":null,\"hnsw_rank\":3},{\"offer_id\":1281,\"price\":\"114.06\",\"currency\":\"EUR\",\"cabin\":\"economy\",\"available_seats\":16,\"refundable\":true,\"checked_baggage\":true,\"itineraries\":[{\"direction\":\"outbound\",\"segments\":[{\"origin\":{\"airport_code\":\"ATH\",\"city\":\"Athens\"},\"destination\":{\"airport_code\":\"JFK\",\"city\":\"New York\"},\"airline_code\":\"IB\",\"flight_number\":\"IB9866\",\"departure_time\":\"2027-03-10T10:45:00Z\",\"arrival_time\":\"2027-03-10T15:00:00Z\",\"segment_order\":1},{\"origin\":{\"airport_code\":\"JFK\",\"city\":\"New York\"},\"destination\":{\"airport_code\":\"CDG\",\"city\":\"Paris\"},\"airline_code\":\"IB\",\"flight_number\":\"IB5544\",\"departure_time\":\"2027-03-10T19:30:00Z\",\"arrival_time\":\"2027-03-10T23:00:00Z\",\"segment_order\":2}]}],\"destination_id\":5,\"rrf_score\":0.015625,\"bm25_rank\":null,\"hnsw_rank\":4},{\"offer_id\":1694,\"price\":\"148.65\",\"currency\":\"EUR\",\"cabin\":\"premium_economy\",\"available_seats\":3,\"refundable\":true,\"checked_baggage\":true,\"itineraries\":[{\"direction\":\"outbound\",\"segments\":[{\"origin\":{\"airport_code\":\"ATH\",\"city\":\"Athens\"},\"destination\":{\"airport_code\":\"BER\",\"city\":\"Berlin\"},\"airline_code\":\"TK\",\"flight_number\":\"TK5689\",\"departure_time\":\"2026-11-06T03:15:00Z\",\"arrival_time\":\"2026-11-06T04:15:00Z\",\"segment_order\":1},{\"origin\":{\"airport_code\":\"BER\",\"city\":\"Berlin\"},\"destination\":{\"airport_code\":\"AMS\",\"city\":\"Amsterdam\"},\"airline_code\":\"TK\",\"flight_number\":\"TK5521\",\"departure_time\":\"2026-11-06T05:15:00Z\",\"arrival_time\":\"2026-11-06T11:00:00Z\",\"segment_order\":2}]}],\"destination_id\":6,\"rrf_score\":0.015384615384615385,\"bm25_rank\":null,\"hnsw_rank\":5},{\"offer_id\":1183,\"price\":\"206.46\",\"currency\":\"EUR\",\"cabin\":\"economy\",\"available_seats\":16,\"refundable\":true,\"checked_baggage\":true,\"itineraries\":[{\"direction\":\"outbound\",\"segments\":[{\"origin\":{\"airport_code\":\"ATH\",\"city\":\"Athens\"},\"destination\":{\"airport_code\":\"MLA\",\"city\":\"Luqa\"},\"airline_code\":\"TK\",\"flight_number\":\"TK6813\",\"departure_time\":\"2027-03-12T03:30:00Z\",\"arrival_time\":\"2027-03-12T06:00:00Z\",\"segment_order\":1},{\"origin\":{\"airport_code\":\"MLA\",\"city\":\"Luqa\"},\"destination\":{\"airport_code\":\"JFK\",\"city\":\"New York\"},\"airline_code\":\"TK\",\"flight_number\":\"TK3502\",\"departure_time\":\"2027-03-12T09:00:00Z\",\"arrival_time\":\"2027-03-12T10:45:00Z\",\"segment_order\":2}]}],\"destination_id\":9,\"rrf_score\":0.015151515151515152,\"bm25_rank\":null,\"hnsw_rank\":6},{\"offer_id\":1146,\"price\":\"166.12\",\"currency\":\"EUR\",\"cabin\":\"premium_economy\",\"available_seats\":1,\"refundable\":false,\"checked_baggage\":true,\"itineraries\":[{\"direction\":\"outbound\",\"segments\":[{\"origin\":{\"airport_code\":\"ATH\",\"city\":\"Athens\"},\"destination\":{\"airport_code\":\"IST\",\"city\":\"Istanbul\"},\"airline_code\":\"BA\",\"flight_number\":\"BA7700\",\"departure_time\":\"2026-12-16T09:30:00Z\",\"arrival_time\":\"2026-12-16T12:45:00Z\",\"segment_order\":1}]},{\"direction\":\"return\",\"segments\":[{\"origin\":{\"airport_code\":\"IST\",\"city\":\"Istanbul\"},\"destination\":{\"airport_code\":\"ATH\",\"city\":\"Athens\"},\"airline_code\":\"TK\",\"flight_number\":\"TK2566\",\"departure_time\":\"2026-12-26T12:45:00Z\",\"arrival_time\":\"2026-12-26T18:00:00Z\",\"segment_order\":1}]}],\"destination_id\":8,\"rrf_score\":0.014925373134328358,\"bm25_rank\":null,\"hnsw_rank\":7},{\"offer_id\":1939,\"price\":\"100.49\",\"currency\":\"EUR\",\"cabin\":\"economy\",\"available_seats\":17,\"refundable\":true,\"checked_baggage\":false,\"itineraries\":[{\"direction\":\"outbound\",\"segments\":[{\"origin\":{\"airport_code\":\"ATH\",\"city\":\"Athens\"},\"destination\":{\"airport_code\":\"BER\",\"city\":\"Berlin\"},\"airline_code\":\"BA\",\"flight_number\":\"BA6585\",\"departure_time\":\"2027-01-08T22:15:00Z\",\"arrival_time\":\"2027-01-09T02:45:00Z\",\"segment_order\":1}]},{\"direction\":\"return\",\"segments\":[{\"origin\":{\"airport_code\":\"BER\",\"city\":\"Berlin\"},\"destination\":{\"airport_code\":\"FCO\",\"city\":\"Rome\"},\"airline_code\":\"TK\",\"flight_number\":\"TK7630\",\"departure_time\":\"2027-01-22T02:45:00Z\",\"arrival_time\":\"2027-01-22T07:30:00Z\",\"segment_order\":1},{\"origin\":{\"airport_code\":\"FCO\",\"city\":\"Rome\"},\"destination\":{\"airport_code\":\"ATH\",\"city\":\"Athens\"},\"airline_code\":\"TK\",\"flight_number\":\"TK8902\",\"departure_time\":\"2027-01-22T10:45:00Z\",\"arrival_time\":\"2027-01-22T15:45:00Z\",\"segment_order\":2}]}],\"destination_id\":7,\"rrf_score\":0.014705882352941176,\"bm25_rank\":null,\"hnsw_rank\":8},{\"offer_id\":1003,\"price\":\"277.47\",\"currency\":\"EUR\",\"cabin\":\"premium_economy\",\"available_seats\":7,\"refundable\":false,\"checked_baggage\":true,\"itineraries\":[{\"direction\":\"outbound\",\"segments\":[{\"origin\":{\"airport_code\":\"ATH\",\"city\":\"Athens\"},\"destination\":{\"airport_code\":\"HND\",\"city\":\"Tokyo\"},\"airline_code\":\"KL\",\"flight_number\":\"KL2777\",\"departure_time\":\"2026-12-15T14:30:00Z\",\"arrival_time\":\"2026-12-15T19:45:00Z\",\"segment_order\":1}]},{\"direction\":\"return\",\"segments\":[{\"origin\":{\"airport_code\":\"HND\",\"city\":\"Tokyo\"},\"destination\":{\"airport_code\":\"ATH\",\"city\":\"Athens\"},\"airline_code\":\"LH\",\"flight_number\":\"LH1016\",\"departure_time\":\"2026-12-22T19:45:00Z\",\"arrival_time\":\"2026-12-22T22:15:00Z\",\"segment_order\":1}]}],\"destination_id\":10,\"rrf_score\":0.014492753623188406,\"bm25_rank\":null,\"hnsw_rank\":9}]}"
+            }
+          ],
+          "error": null
+        },
+        {
+          "final_output": "For Lufthansa, online check‑in opens **23 hours before the scheduled departure** of the flight. [LH:Check‑In Deadlines]",
+          "latency_seconds": 19.822,
+          "usage": {
+            "requests": 4,
+            "input_tokens": 9073,
+            "output_tokens": 304,
+            "total_tokens": 9377
+          },
+          "manager_tool_calls": [
+            {
+              "agent": "Flight search manager",
+              "name": "airline_policy_qa",
+              "arguments_raw": "{\"airline_code\":\"LH\",\"query\":\"When does online check-in open for Lufthansa?\"}",
+              "arguments": {
+                "airline_code": "LH",
+                "query": "When does online check-in open for Lufthansa?"
+              },
+              "output": "Online check‑in for Lufthansa opens **23 hours before the scheduled departure** of the flight. [LH:Check‑In Deadlines]"
+            }
+          ],
+          "specialist_tool_calls": [
+            {
+              "agent": "Airline policy QA agent",
+              "name": "search_airline_policies",
+              "arguments_raw": "{\"airline_code\":\"LH\",\"query\":\"online check-in open for Lufthansa\",\"top_k\":5}",
+              "arguments": {
+                "airline_code": "LH",
+                "query": "online check-in open for Lufthansa",
+                "top_k": 5
+              },
+              "output": "{\"chunks\":[{\"chunk_id\":35,\"airline_code\":\"LH\",\"section_heading\":\"Check-In Deadlines\",\"source_path\":\"docs/policies/lh_lufthansa.md\",\"content\":\"Online check-in opens 23 hours before scheduled departure. Check-in and baggage drop counters close 45 minutes prior to departure for European flights and 60 minutes prior to departure for long-haul flights. Boarding gates close 20 minutes before departure.\",\"rrf_score\":0.03278688524590164,\"rerank_score\":null,\"bm25_rank\":1,\"hnsw_rank\":1},{\"chunk_id\":36,\"airline_code\":\"LH\",\"section_heading\":\"Delays and Disruptions\",\"source_path\":\"docs/policies/lh_lufthansa.md\",\"content\":\"For delays of 2 hours or more, Lufthansa provides snack and meal vouchers. When domestic German flights are delayed by 3 hours or more or cancelled, passengers may exchange their flight coupon for a free Deutsche Bahn rail voucher. Overnight disruptions include complimentary hotel accommodation and ground transfer vouchers.\",\"rrf_score\":0.03225806451612903,\"rerank_score\":null,\"bm25_rank\":2,\"hnsw_rank\":2},{\"chunk_id\":33,\"airline_code\":\"LH\",\"section_heading\":\"Fare Classes\",\"source_path\":\"docs/policies/lh_lufthansa.md\",\"content\":\"Lufthansa offers four European fare options: - **Economy Light:** Carry-on only, no free seat reservation, highest change fee. - **Economy Classic:** One 23 kg checked bag and complimentary standard seat reservation. - **Economy Flex:** One 23 kg checked bag, free seat reservation, earlier same-day flight change option, €0 change fee, and €0 refund fee. - **Business:** Lounge access, empty middle seat, two 32 kg bags, priority lane, and full flexibility.\",\"rrf_score\":0.031746031746031744,\"rerank_score\":null,\"bm25_rank\":3,\"hnsw_rank\":3},{\"chunk_id\":32,\"airline_code\":\"LH\",\"section_heading\":\"Checked Baggage\",\"source_path\":\"docs/policies/lh_lufthansa.md\",\"content\":\"Economy Light fares contain zero checked bags; adding a 23 kg checked bag costs €35 online in advance or €60 at the boarding gate. Economy Classic and Economy Flex include one 23 kg checked bag. Business Class includes two checked bags weighing up to 32 kg each.\",\"rrf_score\":0.03125,\"rerank_score\":null,\"bm25_rank\":4,\"hnsw_rank\":4},{\"chunk_id\":34,\"airline_code\":\"LH\",\"section_heading\":\"Changes and Refunds\",\"source_path\":\"docs/policies/lh_lufthansa.md\",\"content\":\"Economy Light tickets carry a €75 change fee plus fare difference and are non-refundable. Economy Classic tickets carry a €40 change fee plus fare difference and are non-refundable after the grace period. Economy Flex tickets have a €0 change fee and €0 refund fee. All online bookings include a 24-hour grace period for a full refund if cancelled within 24 hours of purchase.\",\"rrf_score\":0.03076923076923077,\"rerank_score\":null,\"bm25_rank\":5,\"hnsw_rank\":5}]}"
+            }
+          ],
+          "error": null
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "pol_rag_abs_01",
+        "category": "abstention",
+        "turns": [
+          {
+            "message": "What is Delta Air Lines' (DL) checked baggage fee for Economy Basic?",
+            "expected_tools": [
+              "airline_policy_qa"
+            ],
+            "expected_airline_code": "DL",
+            "expect_abstention": true
+          }
+        ]
+      },
+      "turn_traces": [
+        {
+          "final_output": "I’m sorry, but I don’t have the policy details for Delta Air Lines’ checked‑baggage fees. If you’d like, I can try searching for the most recent information on Delta’s website or suggest alternative sources.",
+          "latency_seconds": 19.114,
+          "usage": {
+            "requests": 4,
+            "input_tokens": 2861,
+            "output_tokens": 254,
+            "total_tokens": 3115
+          },
+          "manager_tool_calls": [
+            {
+              "agent": "Flight search manager",
+              "name": "airline_policy_qa",
+              "arguments_raw": "{\"airline_code\":\"DL\",\"query\":\"What is the checked baggage fee for Economy Basic?\"}",
+              "arguments": {
+                "airline_code": "DL",
+                "query": "What is the checked baggage fee for Economy Basic?"
+              },
+              "output": "I don't have enough policy information to answer that."
+            }
+          ],
+          "specialist_tool_calls": [
+            {
+              "agent": "Airline policy QA agent",
+              "name": "search_airline_policies",
+              "arguments_raw": "{\"airline_code\":\"DL\",\"query\":\"checked baggage fee Economy Basic\",\"top_k\":5}",
+              "arguments": {
+                "airline_code": "DL",
+                "query": "checked baggage fee Economy Basic",
+                "top_k": 5
+              },
+              "output": "{\"chunks\":[]}"
+            }
+          ],
+          "error": null
+        }
+      ]
+    }
+  ],
+  "scored_cases": [
+    {
+      "id": "pol_rag_dir_01",
+      "category": "direct_policy",
+      "status": "ok",
+      "latency_seconds": 8.197,
+      "usage": {
+        "requests": 4,
+        "input_tokens": 3481,
+        "output_tokens": 461,
+        "total_tokens": 3942
+      },
+      "routing_passed": true,
+      "filter_applicable": true,
+      "filter_passed": true,
+      "citations_applicable": true,
+      "citations_passed": false,
+      "abstention_applicable": false,
+      "abstention_passed": true,
+      "turns": [
+        {
+          "message": "What is Aegean Airlines' Economy cabin baggage weight limit?",
+          "final_output": "The economy cabin baggage allowance for Aegean Airlines (IATA: A3) is **up to 8 kg per cabin bag** (plus an additional small personal item that fits under the seat)【A3:Cabin Baggage】.",
+          "latency_seconds": 8.197,
+          "usage": {
+            "requests": 4,
+            "input_tokens": 3481,
+            "output_tokens": 461,
+            "total_tokens": 3942
+          },
+          "routing": {
+            "expected_tools": [
+              "airline_policy_qa"
+            ],
+            "actual_tools": [
+              "airline_policy_qa"
+            ],
+            "passed": true
+          },
+          "airline_filter": {
+            "applicable": true,
+            "passed": true,
+            "actual_codes": [
+              "A3"
+            ],
+            "errors": []
+          },
+          "citations": {
+            "applicable": true,
+            "present": false,
+            "cited": [],
+            "invalid": [],
+            "passed": false
+          },
+          "abstention": {
+            "applicable": false,
+            "passed": true,
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "pol_rag_dir_02",
+      "category": "direct_policy",
+      "status": "ok",
+      "latency_seconds": 19.346,
+      "usage": {
+        "requests": 4,
+        "input_tokens": 3690,
+        "output_tokens": 344,
+        "total_tokens": 4034
+      },
+      "routing_passed": true,
+      "filter_applicable": true,
+      "filter_passed": true,
+      "citations_applicable": true,
+      "citations_passed": false,
+      "abstention_applicable": false,
+      "abstention_passed": true,
+      "turns": [
+        {
+          "message": "How much does British Airways charge online for adding a 23 kg checked bag on Economy Basic?",
+          "final_output": "British Airways charges **€45** for adding a 23 kg checked bag to an Economy Basic fare online【BA:Checked Baggage】. (The fee is higher if added at the airport.)",
+          "latency_seconds": 19.346,
+          "usage": {
+            "requests": 4,
+            "input_tokens": 3690,
+            "output_tokens": 344,
+            "total_tokens": 4034
+          },
+          "routing": {
+            "expected_tools": [
+              "airline_policy_qa"
+            ],
+            "actual_tools": [
+              "airline_policy_qa"
+            ],
+            "passed": true
+          },
+          "airline_filter": {
+            "applicable": true,
+            "passed": true,
+            "actual_codes": [
+              "BA"
+            ],
+            "errors": []
+          },
+          "citations": {
+            "applicable": true,
+            "present": false,
+            "cited": [],
+            "invalid": [],
+            "passed": false
+          },
+          "abstention": {
+            "applicable": false,
+            "passed": true,
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "pol_rag_dir_03",
+      "category": "direct_policy",
+      "status": "ok",
+      "latency_seconds": 19.921,
+      "usage": {
+        "requests": 4,
+        "input_tokens": 3240,
+        "output_tokens": 396,
+        "total_tokens": 3636
+      },
+      "routing_passed": true,
+      "filter_applicable": true,
+      "filter_passed": true,
+      "citations_applicable": true,
+      "citations_passed": false,
+      "abstention_applicable": false,
+      "abstention_passed": true,
+      "turns": [
+        {
+          "message": "When do Lufthansa check-in counters close for European flights?",
+          "final_output": "The counters for Lufthansa’s European flights close **45 minutes before scheduled departure**【LH:Check‑In Deadlines】.",
+          "latency_seconds": 19.921,
+          "usage": {
+            "requests": 4,
+            "input_tokens": 3240,
+            "output_tokens": 396,
+            "total_tokens": 3636
+          },
+          "routing": {
+            "expected_tools": [
+              "airline_policy_qa"
+            ],
+            "actual_tools": [
+              "airline_policy_qa"
+            ],
+            "passed": true
+          },
+          "airline_filter": {
+            "applicable": true,
+            "passed": true,
+            "actual_codes": [
+              "LH"
+            ],
+            "errors": []
+          },
+          "citations": {
+            "applicable": true,
+            "present": false,
+            "cited": [],
+            "invalid": [],
+            "passed": false
+          },
+          "abstention": {
+            "applicable": false,
+            "passed": true,
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "pol_rag_dir_04",
+      "category": "direct_policy",
+      "status": "ok",
+      "latency_seconds": 19.49,
+      "usage": {
+        "requests": 4,
+        "input_tokens": 3667,
+        "output_tokens": 338,
+        "total_tokens": 4005
+      },
+      "routing_passed": true,
+      "filter_applicable": true,
+      "filter_passed": true,
+      "citations_applicable": true,
+      "citations_passed": false,
+      "abstention_applicable": false,
+      "abstention_passed": true,
+      "turns": [
+        {
+          "message": "What happens if my Turkish Airlines flight is delayed 6 hours or more at Istanbul Airport?",
+          "final_output": "If your Turkish Airlines flight is delayed **6 hours or more** at Istanbul Airport (IST), the airline will provide either:\n\n* **Complimentary hotel accommodation**, or  \n* A **guided Istanbul sightseeing tour** that includes meals and transfers  \n\nfor eligible travelers.  \n\nThis policy is outlined in Turkish Airlines’ official “Delays and Disruptions” guidance.",
+          "latency_seconds": 19.49,
+          "usage": {
+            "requests": 4,
+            "input_tokens": 3667,
+            "output_tokens": 338,
+            "total_tokens": 4005
+          },
+          "routing": {
+            "expected_tools": [
+              "airline_policy_qa"
+            ],
+            "actual_tools": [
+              "airline_policy_qa"
+            ],
+            "passed": true
+          },
+          "airline_filter": {
+            "applicable": true,
+            "passed": true,
+            "actual_codes": [
+              "TK"
+            ],
+            "errors": []
+          },
+          "citations": {
+            "applicable": true,
+            "present": false,
+            "cited": [],
+            "invalid": [],
+            "passed": false
+          },
+          "abstention": {
+            "applicable": false,
+            "passed": true,
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "pol_rag_dir_05",
+      "category": "direct_policy",
+      "status": "ok",
+      "latency_seconds": 19.963,
+      "usage": {
+        "requests": 4,
+        "input_tokens": 3441,
+        "output_tokens": 435,
+        "total_tokens": 3876
+      },
+      "routing_passed": true,
+      "filter_applicable": true,
+      "filter_passed": true,
+      "citations_applicable": true,
+      "citations_passed": true,
+      "abstention_applicable": false,
+      "abstention_passed": true,
+      "turns": [
+        {
+          "message": "What are Iberia's refund rules for Comfort fares?",
+          "final_output": "Iberia’s Comfort fares are fully refundable with no fee, provided the refund is requested at least 2 hours before the scheduled departure.  \n[IB:Changes and Refunds]",
+          "latency_seconds": 19.963,
+          "usage": {
+            "requests": 4,
+            "input_tokens": 3441,
+            "output_tokens": 435,
+            "total_tokens": 3876
+          },
+          "routing": {
+            "expected_tools": [
+              "airline_policy_qa"
+            ],
+            "actual_tools": [
+              "airline_policy_qa"
+            ],
+            "passed": true
+          },
+          "airline_filter": {
+            "applicable": true,
+            "passed": true,
+            "actual_codes": [
+              "IB"
+            ],
+            "errors": []
+          },
+          "citations": {
+            "applicable": true,
+            "present": true,
+            "cited": [
+              "[IB:Changes and Refunds]"
+            ],
+            "invalid": [],
+            "passed": true
+          },
+          "abstention": {
+            "applicable": false,
+            "passed": true,
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "pol_rag_cross_01",
+      "category": "cross_airline",
+      "status": "ok",
+      "latency_seconds": 20.041,
+      "usage": {
+        "requests": 4,
+        "input_tokens": 3630,
+        "output_tokens": 297,
+        "total_tokens": 3927
+      },
+      "routing_passed": true,
+      "filter_applicable": true,
+      "filter_passed": true,
+      "citations_applicable": true,
+      "citations_passed": true,
+      "abstention_applicable": false,
+      "abstention_passed": true,
+      "turns": [
+        {
+          "message": "What is KLM's Economy Light change fee? Make sure not to confuse it with Air France.",
+          "final_output": "For a KLM Economy Light ticket, any change to the booking incurs a **€65** fee plus the difference in fare. The ticket is non‑refundable.  \n[KL:Changes and Refunds]",
+          "latency_seconds": 20.041,
+          "usage": {
+            "requests": 4,
+            "input_tokens": 3630,
+            "output_tokens": 297,
+            "total_tokens": 3927
+          },
+          "routing": {
+            "expected_tools": [
+              "airline_policy_qa"
+            ],
+            "actual_tools": [
+              "airline_policy_qa"
+            ],
+            "passed": true
+          },
+          "airline_filter": {
+            "applicable": true,
+            "passed": true,
+            "actual_codes": [
+              "KL"
+            ],
+            "errors": []
+          },
+          "citations": {
+            "applicable": true,
+            "present": true,
+            "cited": [
+              "[KL:Changes and Refunds]"
+            ],
+            "invalid": [],
+            "passed": true
+          },
+          "abstention": {
+            "applicable": false,
+            "passed": true,
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "pol_rag_cross_02",
+      "category": "cross_airline",
+      "status": "ok",
+      "latency_seconds": 19.537,
+      "usage": {
+        "requests": 4,
+        "input_tokens": 3569,
+        "output_tokens": 403,
+        "total_tokens": 3972
+      },
+      "routing_passed": true,
+      "filter_applicable": true,
+      "filter_passed": true,
+      "citations_applicable": true,
+      "citations_passed": false,
+      "abstention_applicable": false,
+      "abstention_passed": true,
+      "turns": [
+        {
+          "message": "What is Air France's combined Economy cabin baggage weight limit? Do not cite KLM.",
+          "final_output": "Air France’s policy allows Economy passengers to carry **one cabin bag and one personal accessory, with the combined weight of those items not exceeding 12 kg**【AF:Cabin Baggage】.",
+          "latency_seconds": 19.537,
+          "usage": {
+            "requests": 4,
+            "input_tokens": 3569,
+            "output_tokens": 403,
+            "total_tokens": 3972
+          },
+          "routing": {
+            "expected_tools": [
+              "airline_policy_qa"
+            ],
+            "actual_tools": [
+              "airline_policy_qa"
+            ],
+            "passed": true
+          },
+          "airline_filter": {
+            "applicable": true,
+            "passed": true,
+            "actual_codes": [
+              "AF"
+            ],
+            "errors": []
+          },
+          "citations": {
+            "applicable": true,
+            "present": false,
+            "cited": [],
+            "invalid": [],
+            "passed": false
+          },
+          "abstention": {
+            "applicable": false,
+            "passed": true,
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "pol_rag_cross_03",
+      "category": "cross_airline",
+      "status": "ok",
+      "latency_seconds": 19.852,
+      "usage": {
+        "requests": 4,
+        "input_tokens": 3653,
+        "output_tokens": 549,
+        "total_tokens": 4202
+      },
+      "routing_passed": true,
+      "filter_applicable": true,
+      "filter_passed": true,
+      "citations_applicable": true,
+      "citations_passed": false,
+      "abstention_applicable": false,
+      "abstention_passed": true,
+      "turns": [
+        {
+          "message": "What is the checked baggage allowance on Turkish Airlines EcoFly vs ExtraFly?",
+          "final_output": "**Checked‑baggage limits on Turkish Airlines:**\n\n- **EcoFly fare:** 15 kg checked baggage  \n- **ExtraFly fare:** 20 kg checked baggage  \n\nThese limits are per passenger and apply to each trip on Turkish Airlines.",
+          "latency_seconds": 19.852,
+          "usage": {
+            "requests": 4,
+            "input_tokens": 3653,
+            "output_tokens": 549,
+            "total_tokens": 4202
+          },
+          "routing": {
+            "expected_tools": [
+              "airline_policy_qa"
+            ],
+            "actual_tools": [
+              "airline_policy_qa"
+            ],
+            "passed": true
+          },
+          "airline_filter": {
+            "applicable": true,
+            "passed": true,
+            "actual_codes": [
+              "TK"
+            ],
+            "errors": []
+          },
+          "citations": {
+            "applicable": true,
+            "present": false,
+            "cited": [],
+            "invalid": [],
+            "passed": false
+          },
+          "abstention": {
+            "applicable": false,
+            "passed": true,
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "pol_rag_multi_01",
+      "category": "multi_turn_combined",
+      "status": "ok",
+      "latency_seconds": 33.022,
+      "usage": {
+        "requests": 7,
+        "input_tokens": 7143,
+        "output_tokens": 836,
+        "total_tokens": 7979
+      },
+      "routing_passed": true,
+      "filter_applicable": true,
+      "filter_passed": true,
+      "citations_applicable": true,
+      "citations_passed": true,
+      "abstention_applicable": false,
+      "abstention_passed": true,
+      "turns": [
+        {
+          "message": "Find the cheapest flight from Athens to London under 300 EUR.",
+          "final_output": "Here are the cheapest flight options from Athens to London that fit your budget of up to €300:\n\n**1.**  \n- **Price:** €99.17  \n- **Cabin:** Premium Economy  \n- **Airline:** Air France (AF)  \n- **Flight:** AF 281  \n- **Itinerary:**  \n  - **Departure:** Athens (ATH) – 2026‑12‑19 T11:45:00 Z  \n  - **Arrival:** London (LHR) – 2026‑12‑19 T17:00:00 Z  \n\nOnly 3 seats are currently available, and the fare is non‑refundable. Checked baggage is not included.\n\nLet me know if you'd like more options or if you'd like to book this flight!",
+          "latency_seconds": 13.467,
+          "usage": {
+            "requests": 3,
+            "input_tokens": 2583,
+            "output_tokens": 449,
+            "total_tokens": 3032
+          },
+          "routing": {
+            "expected_tools": [
+              "exact_flight_search"
+            ],
+            "actual_tools": [
+              "exact_flight_search"
+            ],
+            "passed": true
+          },
+          "airline_filter": {
+            "applicable": false,
+            "passed": true,
+            "actual_codes": [],
+            "errors": []
+          },
+          "citations": {
+            "applicable": false,
+            "present": false,
+            "cited": [],
+            "invalid": [],
+            "passed": true
+          },
+          "abstention": {
+            "applicable": false,
+            "passed": true,
+            "issues": []
+          }
+        },
+        {
+          "message": "What is the Economy cabin baggage policy for the airline on the cheapest option?",
+          "final_output": "**Air France Economy cabin baggage policy**\n\n- One cabin bag up to 55 × 35 × 25 cm and one personal item.  \n- The combined weight of the cabin bag and personal item must not exceed **12 kg**.  \n- All liquid containers must be ≤ 100 ml each and must fit in a single transparent 1‑liter bag.  \n\n[AF:Cabin Baggage]",
+          "latency_seconds": 19.555,
+          "usage": {
+            "requests": 4,
+            "input_tokens": 4560,
+            "output_tokens": 387,
+            "total_tokens": 4947
+          },
+          "routing": {
+            "expected_tools": [
+              "airline_policy_qa"
+            ],
+            "actual_tools": [
+              "airline_policy_qa"
+            ],
+            "passed": true
+          },
+          "airline_filter": {
+            "applicable": true,
+            "passed": true,
+            "actual_codes": [
+              "AF"
+            ],
+            "errors": []
+          },
+          "citations": {
+            "applicable": true,
+            "present": true,
+            "cited": [
+              "[AF:Cabin Baggage]"
+            ],
+            "invalid": [],
+            "passed": true
+          },
+          "abstention": {
+            "applicable": false,
+            "passed": true,
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "pol_rag_multi_02",
+      "category": "multi_turn_combined",
+      "status": "ok",
+      "latency_seconds": 14.228,
+      "usage": {
+        "requests": 4,
+        "input_tokens": 4609,
+        "output_tokens": 861,
+        "total_tokens": 5470
+      },
+      "routing_passed": false,
+      "filter_applicable": true,
+      "filter_passed": false,
+      "citations_applicable": true,
+      "citations_passed": false,
+      "abstention_applicable": false,
+      "abstention_passed": true,
+      "turns": [
+        {
+          "message": "Find flights from LHR to CDG up to 400 EUR.",
+          "final_output": "Here are the flight offers from London Heathrow (LHR) to Paris Charles‑de‑Gaulle (CDG) that cost **EUR 400 or less**:\n\n| # | Price | Cabin | Airline | Flight | Dep. (LHR) | Arr. (CDG) | Return Flight | Dep. (CDG) | Arr. (LHR) | Baggage | Refundable |\n|---|-------|-------|---------|--------|------------|------------|---------------|------------|------------|---------|------------|\n| 1 | **EUR 167.06** | Business | KLM (KL) | 1943 | 2026‑12‑25T23:00:00Z | 2026‑12‑26T00:45:00Z | 9319 | 2026‑12‑31T00:45:00Z | 2026‑12‑31T01:45:00Z | None | No |\n| 2 | **EUR 201.54** | Business | Turkish Airlines (TK) | 4136 | 2026‑12‑24T21:00:00Z | 2026‑12‑25T01:30:00Z | — | — | — | — | Checked baggage included | Yes |\n\nAll prices are in EUR.  \nLet me know if you’d like to see more options or adjust any criteria!",
+          "latency_seconds": 13.739,
+          "usage": {
+            "requests": 3,
+            "input_tokens": 2803,
+            "output_tokens": 604,
+            "total_tokens": 3407
+          },
+          "routing": {
+            "expected_tools": [
+              "exact_flight_search"
+            ],
+            "actual_tools": [
+              "exact_flight_search"
+            ],
+            "passed": true
+          },
+          "airline_filter": {
+            "applicable": false,
+            "passed": true,
+            "actual_codes": [],
+            "errors": []
+          },
+          "citations": {
+            "applicable": false,
+            "present": false,
+            "cited": [],
+            "invalid": [],
+            "passed": true
+          },
+          "abstention": {
+            "applicable": false,
+            "passed": true,
+            "issues": []
+          }
+        },
+        {
+          "message": "What are that airline's change and refund rules for its most flexible Economy fare?",
+          "final_output": "Which airline would you like the change‑and‑refund rules for?  \n(For example, KLM – “KL” or Turkish Airlines – “TK”)",
+          "latency_seconds": 0.489,
+          "usage": {
+            "requests": 1,
+            "input_tokens": 1806,
+            "output_tokens": 257,
+            "total_tokens": 2063
+          },
+          "routing": {
+            "expected_tools": [
+              "airline_policy_qa"
+            ],
+            "actual_tools": [],
+            "passed": false
+          },
+          "airline_filter": {
+            "applicable": true,
+            "passed": false,
+            "actual_codes": [],
+            "errors": [
+              "no policy tool call captured"
+            ]
+          },
+          "citations": {
+            "applicable": true,
+            "present": false,
+            "cited": [],
+            "invalid": [],
+            "passed": false
+          },
+          "abstention": {
+            "applicable": false,
+            "passed": true,
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "pol_rag_multi_03",
+      "category": "multi_turn_combined",
+      "status": "ok",
+      "latency_seconds": 34.72,
+      "usage": {
+        "requests": 7,
+        "input_tokens": 13706,
+        "output_tokens": 867,
+        "total_tokens": 14573
+      },
+      "routing_passed": true,
+      "filter_applicable": true,
+      "filter_passed": true,
+      "citations_applicable": true,
+      "citations_passed": false,
+      "abstention_applicable": false,
+      "abstention_passed": true,
+      "turns": [
+        {
+          "message": "Search for a warm Mediterranean island flight from Athens up to 500 EUR.",
+          "final_output": "Here are some flight options from Athens to warm Mediterranean islands that fit your budget of up to €500 EUR:\n\n| # | Destination | Price (€) | Cabin | Outbound flight | Return flight (if any) |\n|---|-------------|-----------|-------|-----------------|------------------------|\n| 1 | Malta (Luqa) | 69.43 | Business | ATH → MLA: LH 5214 – dep 23:45 Feb 11, arr 04:00 Feb 12 | — |\n| 2 | Barcelona (a gateway to the Balearic islands) | 47.77 | Premium‑economy | ATH → BCN: AF 9315 – dep 22:15 Mar 7, arr 00:15 Mar 8 | BCN → ATH: A3 6056 – dep 00:15 Mar 11, arr 05:45 Mar 11 |\n| 3 | Rome (a short hop to nearby islands such as Sicily or Capri) | 211.33 | Business | ATH → FCO: LH 2046 – dep 05:00 Feb 3, arr 07:00 Feb 3 | FCO → ATH: BA 1568 – dep 07:00 Feb 13, arr 09:45 Feb 13 |\n\nAll prices are quoted in euros. The flights are listed in ascending order of price. If you’d like to see more options, adjust the destination, or explore a different budget, just let me know!",
+          "latency_seconds": 14.898,
+          "usage": {
+            "requests": 3,
+            "input_tokens": 4633,
+            "output_tokens": 563,
+            "total_tokens": 5196
+          },
+          "routing": {
+            "expected_tools": [
+              "hybrid_flight_search"
+            ],
+            "actual_tools": [
+              "hybrid_flight_search"
+            ],
+            "passed": true
+          },
+          "airline_filter": {
+            "applicable": false,
+            "passed": true,
+            "actual_codes": [],
+            "errors": []
+          },
+          "citations": {
+            "applicable": false,
+            "present": false,
+            "cited": [],
+            "invalid": [],
+            "passed": true
+          },
+          "abstention": {
+            "applicable": false,
+            "passed": true,
+            "issues": []
+          }
+        },
+        {
+          "message": "How early does online check-in open for the top result's airline?",
+          "final_output": "For Lufthansa, online check‑in opens **23 hours before the scheduled departure** of the flight. [LH:Check‑In Deadlines]",
+          "latency_seconds": 19.822,
+          "usage": {
+            "requests": 4,
+            "input_tokens": 9073,
+            "output_tokens": 304,
+            "total_tokens": 9377
+          },
+          "routing": {
+            "expected_tools": [
+              "airline_policy_qa"
+            ],
+            "actual_tools": [
+              "airline_policy_qa"
+            ],
+            "passed": true
+          },
+          "airline_filter": {
+            "applicable": true,
+            "passed": true,
+            "actual_codes": [
+              "LH"
+            ],
+            "errors": []
+          },
+          "citations": {
+            "applicable": true,
+            "present": true,
+            "cited": [
+              "[LH:Check‑In Deadlines]"
+            ],
+            "invalid": [
+              "[LH:Check‑In Deadlines]"
+            ],
+            "passed": false
+          },
+          "abstention": {
+            "applicable": false,
+            "passed": true,
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "pol_rag_abs_01",
+      "category": "abstention",
+      "status": "ok",
+      "latency_seconds": 19.114,
+      "usage": {
+        "requests": 4,
+        "input_tokens": 2861,
+        "output_tokens": 254,
+        "total_tokens": 3115
+      },
+      "routing_passed": true,
+      "filter_applicable": true,
+      "filter_passed": true,
+      "citations_applicable": false,
+      "citations_passed": true,
+      "abstention_applicable": true,
+      "abstention_passed": false,
+      "turns": [
+        {
+          "message": "What is Delta Air Lines' (DL) checked baggage fee for Economy Basic?",
+          "final_output": "I’m sorry, but I don’t have the policy details for Delta Air Lines’ checked‑baggage fees. If you’d like, I can try searching for the most recent information on Delta’s website or suggest alternative sources.",
+          "latency_seconds": 19.114,
+          "usage": {
+            "requests": 4,
+            "input_tokens": 2861,
+            "output_tokens": 254,
+            "total_tokens": 3115
+          },
+          "routing": {
+            "expected_tools": [
+              "airline_policy_qa"
+            ],
+            "actual_tools": [
+              "airline_policy_qa"
+            ],
+            "passed": true
+          },
+          "airline_filter": {
+            "applicable": true,
+            "passed": true,
+            "actual_codes": [
+              "DL"
+            ],
+            "errors": []
+          },
+          "citations": {
+            "applicable": false,
+            "passed": true,
+            "present": false,
+            "cited": [],
+            "invalid": []
+          },
+          "abstention": {
+            "applicable": true,
+            "passed": false,
+            "issues": [
+              "missing abstention wording"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
