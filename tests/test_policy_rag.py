@@ -163,14 +163,35 @@ class PolicyChunkingAndIngestionTests(unittest.TestCase):
         # Unchanged hash with matching chunk count and zero NULL embeddings -> skip.
         cursor.fetchone.side_effect = [(1, doc.content_hash), (len(doc.chunks), 0)]
         skipped_stats = ingest_policies.ingest_policy_files(connection, [doc], embed_fn=embed_fn)
-        self.assertEqual(skipped_stats, {"ingested": 0, "skipped": 1, "chunks_written": 0})
+        self.assertEqual(skipped_stats, {"ingested": 0, "skipped": 1, "chunks_written": 0, "deleted": 0})
         embed_fn.assert_not_called()
 
         # Changed hash -> re-embed and rewrite chunks.
         cursor.fetchone.side_effect = [(1, "stale-hash"), (len(doc.chunks), 0), (1,)]
         updated_stats = ingest_policies.ingest_policy_files(connection, [doc], embed_fn=embed_fn)
-        self.assertEqual(updated_stats, {"ingested": 1, "skipped": 0, "chunks_written": 1})
+        self.assertEqual(updated_stats, {"ingested": 1, "skipped": 0, "chunks_written": 1, "deleted": 0})
         embed_fn.assert_called_once()
+
+    def test_prune_deletes_removed_policy_documents(self):
+        md = "# Demo\nAirline Code: A3\n\n## Rules\nInitial rule text.\n"
+        doc = ingest_policies.chunk_policy_document(md, "docs/policies/demo.md")
+
+        connection = MagicMock()
+        connection.transaction.return_value.__enter__.return_value = None
+        cursor = connection.cursor.return_value.__enter__.return_value
+        cursor.fetchone.side_effect = [(1, doc.content_hash), (len(doc.chunks), 0)]
+        cursor.rowcount = 2
+
+        stats = ingest_policies.ingest_policy_files(
+            connection, [doc], embed_fn=MagicMock(), prune=True,
+        )
+        self.assertEqual(stats, {"ingested": 0, "skipped": 1, "chunks_written": 0, "deleted": 2})
+        delete_calls = [
+            call for call in cursor.execute.call_args_list
+            if "DELETE FROM policy_documents" in call.args[0]
+        ]
+        self.assertEqual(len(delete_calls), 1)
+        self.assertEqual(delete_calls[0].args[1], (["docs/policies/demo.md"],))
 
 
 class PolicyRetrievalTests(unittest.TestCase):
@@ -232,6 +253,33 @@ class PolicyRetrievalTests(unittest.TestCase):
                 min_rrf_score=0.02,
             )
         self.assertEqual(results, [])
+
+    def test_default_rrf_floor_filters_single_source_tail_and_keeps_top(self):
+        self.assertEqual(policy_rag.get_min_rrf_score(), 0.016)
+        connection = MagicMock()
+        bm25_only = [
+            policy_rag.PolicyBM25Match(i, "A3", f"S{i}", "a3.md", f"text {i}", 10.0 - i)
+            for i in range(1, 6)
+        ]
+        with patch("services.policy_rag.search_policy_bm25_with_connection", return_value=bm25_only), \
+                patch("services.policy_rag.search_policy_hnsw_with_connection", return_value=[]):
+            results = policy_rag.search_policy_chunks_with_connection(
+                connection, "text", rerank_enabled=False, embed_fn=lambda q: _unit_vector(0),
+            )
+        # Single-source ranks 1 (1/61=0.01639) and 2 (1/62=0.01613) pass; ranks 3-5 (<=1/63=0.01587) are filtered.
+        self.assertEqual([r.chunk_id for r in results], [1, 2])
+
+    def test_invalid_env_vars_fall_back_to_defaults(self):
+        with patch.dict(os.environ, {
+            "POLICY_MIN_RRF_SCORE": "abc",
+            "POLICY_RERANK_CANDIDATES": "bad",
+            "POLICY_MIN_RERANK_SCORE": "NaN",
+            "POLICY_MIN_HNSW_SIMILARITY": "inf",
+        }), self.assertLogs("flight_search", level="WARNING"):
+            self.assertEqual(policy_rag.get_min_rrf_score(), 0.016)
+            self.assertEqual(policy_rag.get_rerank_candidate_pool(), 15)
+            self.assertEqual(policy_rag.get_min_rerank_score(), -2.0)
+            self.assertEqual(policy_rag.get_min_hnsw_similarity(), 0.25)
 
 
 class PolicyAPITests(unittest.TestCase):
@@ -350,6 +398,47 @@ class PolicyAgentAndEvalTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(scored["filter_passed"])
         self.assertTrue(scored["citations_passed"])
 
+    def test_policy_agent_enforces_required_tool_choice(self):
+        from flight_agents.policy_qa import create_policy_qa_agent
+
+        agent = create_policy_qa_agent(model="configured-model")
+        self.assertEqual(agent.model_settings.tool_choice, "required")
+        self.assertTrue(agent.reset_tool_choice)
+
+    def test_strict_policy_routing_filter_and_error_denominator(self):
+        self.assertFalse(
+            eval_policy_rag.check_policy_routing(
+                ["airline_policy_qa"],
+                [{"name": "airline_policy_qa"}, {"name": "airline_policy_qa"}],
+            )["passed"]
+        )
+        self.assertFalse(
+            eval_policy_rag.check_airline_filter(
+                "A3",
+                None,
+                [],
+                [
+                    {"name": "search_airline_policies", "arguments": {"airline_code": "BA"}},
+                    {"name": "search_airline_policies", "arguments": {"airline_code": "A3"}},
+                ],
+            )["passed"]
+        )
+        errored_case = {
+            "id": "err_multi",
+            "category": "multi_turn_combined",
+            "turns": [
+                {
+                    "message": "What about that airline's baggage?",
+                    "expected_tools": ["airline_policy_qa"],
+                    "airline_from_previous_offers": True,
+                    "require_citations": True,
+                }
+            ],
+        }
+        scored = eval_policy_rag.score_policy_rag_case(errored_case, [{"error": "boom"}])
+        self.assertTrue(scored["filter_applicable"])
+        self.assertFalse(scored["filter_passed"])
+
     def test_policy_eval_datasets_and_scoring(self):
         ret_cases = json.loads(Path("evals/policy_retrieval_cases.json").read_text(encoding="utf-8"))
         self.assertGreaterEqual(len(ret_cases), 12)
@@ -429,10 +518,10 @@ class PolicyRAGDatabaseTests(unittest.TestCase):
         embed = lambda texts: [vecs["A3"] if "(A3)" in t else vecs["BA"] for t in texts]
 
         first = ingest_policies.ingest_policy_files(self.connection, docs, embed_fn=embed)
-        self.assertEqual(first, {"ingested": 2, "skipped": 0, "chunks_written": 2})
+        self.assertEqual(first, {"ingested": 2, "skipped": 0, "chunks_written": 2, "deleted": 0})
 
         second = ingest_policies.ingest_policy_files(self.connection, docs, embed_fn=embed)
-        self.assertEqual(second, {"ingested": 0, "skipped": 2, "chunks_written": 0})
+        self.assertEqual(second, {"ingested": 0, "skipped": 2, "chunks_written": 0, "deleted": 0})
 
         results = policy_rag.search_policy_chunks_with_connection(
             self.connection,

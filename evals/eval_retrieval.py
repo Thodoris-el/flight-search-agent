@@ -10,11 +10,7 @@ from api.schemas import HybridFlightSearchRequest
 from psycopg.rows import dict_row
 from scripts.db import get_connection
 from services.airports import resolve_airport_codes
-from services.bm25 import search_bm25_with_connection
-from services.embeddings import embed_destination_query
-from services.flight_eligibility import FLIGHT_ELIGIBILITY_SQL
-from services.hnsw import search_hnsw_with_connection
-from services.rrf import reciprocal_rank_fusion
+from services.hybrid_search import retrieve_hybrid_components_with_connection
 
 
 REPRODUCIBLE_SEED_COMMAND = (
@@ -54,7 +50,8 @@ def score_retrieval_case(case: dict, rankings: dict[str, list[str]]) -> dict:
     top_airports = {}
     for method in METHODS:
         ranked = list(rankings.get(method, []))
-        top_airports[method] = ranked[:10]
+        # Persist the full scored ranking so --from-results matches live MRR.
+        top_airports[method] = ranked
         scores[method] = {
             "hit_at_1": compute_hit_at_k(ranked, expected, 1),
             "hit_at_3": compute_hit_at_k(ranked, expected, 3),
@@ -141,35 +138,14 @@ def evaluate_retrieval_cases(cases: Sequence[dict]) -> list[dict]:
             )
             with connection.cursor(row_factory=dict_row) as cursor:
                 departure_codes = resolve_airport_codes(cursor, criteria.departure)
-                if departure_codes:
-                    cursor.execute(
-                        "SELECT d.id FROM destinations d WHERE " + FLIGHT_ELIGIBILITY_SQL,
-                        (departure_codes, criteria.max_price),
-                    )
-                    eligible_ids = {row["id"] for row in cursor.fetchall()}
-                else:
-                    eligible_ids = set()
 
-            if not departure_codes or not eligible_ids:
-                bm25_matches = []
-                hnsw_matches = []
-                rrf_matches = []
-            else:
-                bm25_matches = search_bm25_with_connection(
-                    connection,
-                    criteria.destination_description,
-                    limit=20,
-                    eligible_destination_ids=eligible_ids,
-                )
-                embedding = embed_destination_query(criteria.destination_description)
-                hnsw_matches = search_hnsw_with_connection(
-                    connection,
-                    embedding,
-                    departure_codes=departure_codes,
-                    max_price=criteria.max_price,
-                    limit=20,
-                )
-                rrf_matches = reciprocal_rank_fusion(bm25_matches, hnsw_matches, limit=10)
+            bm25_matches, hnsw_matches, rrf_matches = retrieve_hybrid_components_with_connection(
+                connection,
+                criteria,
+                departure_codes,
+                candidate_limit=20,
+                rrf_limit=10,
+            )
 
             rankings = {
                 "bm25": [match.airport_code for match in bm25_matches],

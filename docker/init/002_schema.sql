@@ -114,7 +114,9 @@ CREATE TABLE itineraries (
         ON DELETE CASCADE,
 
     direction VARCHAR(20) NOT NULL
-        CHECK (direction IN ('outbound', 'return'))
+        CHECK (direction IN ('outbound', 'return')),
+
+    UNIQUE (flight_offer_id, direction)
 );
 
 
@@ -157,7 +159,9 @@ CREATE TABLE flight_segments (
 
     CHECK (arrival_time > departure_time),
 
-    CHECK (origin_airport_id <> destination_airport_id)
+    CHECK (origin_airport_id <> destination_airport_id),
+
+    UNIQUE (itinerary_id, segment_order)
 );
 
 

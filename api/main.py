@@ -1,18 +1,29 @@
+from contextlib import asynccontextmanager
 import logging
 from time import perf_counter
-
-from scripts.observability import event
 
 from fastapi import FastAPI
 
 from api.policy_routes import router as policy_router
 from api.routes import router
+from scripts.db import close_pool, init_pool
+from scripts.observability import event
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    init_pool()
+    try:
+        yield
+    finally:
+        close_pool()
 
 
 app = FastAPI(
     title="Flight Search API",
     version="0.1.0",
     description="Exact flight search, BM25/HNSW destination search with RRF, and airline policy RAG.",
+    lifespan=lifespan,
 )
 app.include_router(router)
 app.include_router(policy_router)

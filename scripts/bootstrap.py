@@ -1,4 +1,4 @@
-"""Idempotent database seed and destination embedding bootstrap."""
+"""Idempotent database seed, destination embedding, and policy ingestion bootstrap."""
 
 import argparse
 import os
@@ -6,6 +6,11 @@ import os
 from scripts.db import get_connection
 from scripts.generate_embeddings import generate_embeddings
 from scripts.generate_flights import generate_flights
+from scripts.ingest_policies import (
+    DEFAULT_POLICIES_DIR,
+    ingest_policy_files,
+    load_policy_documents,
+)
 from scripts.seed import clear_generated_flights
 from scripts.seed_airlines import seed_airlines
 from scripts.seed_airports import seed_airports
@@ -14,6 +19,12 @@ from scripts.seed_destinations import seed_destinations
 
 def is_truthy(value: str | None) -> bool:
     return bool(value and value.strip().lower() in {"1", "true", "yes", "on"})
+
+
+def ingest_policies_for_bootstrap(*, force: bool = False) -> dict[str, int]:
+    documents = load_policy_documents(DEFAULT_POLICIES_DIR)
+    with get_connection() as connection:
+        return ingest_policy_files(connection, documents, force=force, prune=True)
 
 
 def bootstrap(
@@ -62,12 +73,21 @@ def bootstrap(
         print("Destination embeddings already present; skipping embedding generation.")
         embedded = False
 
-    return {"seeded": seeded, "embedded": embedded}
+    policy_stats = ingest_policies_for_bootstrap(force=force)
+    policies_ingested = policy_stats.get("ingested", 0) > 0
+    if not policies_ingested:
+        print("Airline policy documents already up to date; skipping ingestion.")
+
+    return {
+        "seeded": seeded,
+        "embedded": embedded,
+        "policies_ingested": policies_ingested,
+    }
 
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Seed the database and generate destination embeddings if needed",
+        description="Seed the database, generate destination embeddings, and ingest airline policies if needed",
     )
     parser.add_argument("--force", action="store_true", default=is_truthy(os.getenv("FORCE_SEED")))
     parser.add_argument("--count", type=int, default=1000)

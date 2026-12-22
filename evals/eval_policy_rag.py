@@ -6,21 +6,18 @@ import json
 import re
 import sys
 from pathlib import Path
-from time import perf_counter
 from typing import Any, Sequence
 
+import httpx
 from agents import SQLiteSession
 
 from evals.eval_agent import (
     DailyQuotaExhaustedError,
-    EvalRunHooks,
     _select_cases,
-    is_daily_quota_error,
-    is_rate_limit_error,
     percentile,
-    retry_delay_seconds,
+    run_turn_with_retry,
 )
-from flight_agents.manager import run_manager_query
+from flight_agents.model_provider import close_cached_clients
 
 
 DEFAULT_CASES_PATH = Path(__file__).with_name("policy_rag_cases.json")
@@ -97,7 +94,7 @@ def check_policy_routing(
     manager_tool_calls: Sequence[dict[str, Any]],
 ) -> dict[str, Any]:
     actual = [call["name"] for call in manager_tool_calls]
-    passed = all(tool in actual for tool in expected_tools) and set(actual).issubset(set(expected_tools))
+    passed = sorted(actual) == sorted(expected_tools)
     return {
         "expected_tools": list(expected_tools),
         "actual_tools": actual,
@@ -137,7 +134,7 @@ def check_airline_filter(
     else:
         wanted = {code.upper() for code in (allowed_airlines or set())}
 
-    passed = any(code in wanted for code in actual_codes)
+    passed = all(code in wanted for code in actual_codes)
     errors = [] if passed else [f"expected airline_code in {sorted(wanted)}, got {actual_codes}"]
     return {"applicable": True, "passed": passed, "actual_codes": actual_codes, "errors": errors}
 
@@ -208,7 +205,13 @@ def score_policy_rag_case(case: dict[str, Any], turn_traces: Sequence[dict[str, 
                 "latency_seconds": latency,
                 "usage": usage,
                 "routing": {"passed": False},
-                "airline_filter": {"applicable": bool(expected_turn.get("expected_airline_code")), "passed": False},
+                "airline_filter": {
+                    "applicable": bool(
+                        expected_turn.get("expected_airline_code")
+                        or expected_turn.get("airline_from_previous_offers")
+                    ),
+                    "passed": False,
+                },
                 "citations": {"applicable": bool(expected_turn.get("require_citations")), "passed": False},
                 "abstention": {"applicable": bool(expected_turn.get("expect_abstention")), "passed": False},
             })
@@ -352,62 +355,6 @@ def format_policy_rag_markdown(summary: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-async def _run_turn_with_retry(
-    message: str,
-    *,
-    session,
-    api_base_url: str | None,
-    max_retries: int = 3,
-    model=None,
-    specialist_model=None,
-    http_client=None,
-    run_config=None,
-    sleep_fn=asyncio.sleep,
-) -> dict[str, Any]:
-    for attempt in range(max_retries + 1):
-        hooks = EvalRunHooks()
-        started = perf_counter()
-        try:
-            result = await run_manager_query(
-                message,
-                session=session,
-                api_base_url=api_base_url,
-                model=model,
-                specialist_model=specialist_model,
-                http_client=http_client,
-                run_config=run_config,
-                hooks=hooks,
-            )
-            return {
-                "final_output": result.final_output,
-                "latency_seconds": round(perf_counter() - started, 3),
-                "usage": hooks.usage_summary(),
-                "manager_tool_calls": hooks.manager_tool_calls,
-                "specialist_tool_calls": hooks.specialist_tool_calls,
-                "error": None,
-            }
-        except Exception as error:
-            if is_rate_limit_error(error):
-                if is_daily_quota_error(error):
-                    raise DailyQuotaExhaustedError(str(error)) from error
-                if attempt < max_retries:
-                    delay = retry_delay_seconds(error, attempt)
-                    print(
-                        f"Rate limit (429), retrying in {delay:.1f}s (attempt {attempt + 1}/{max_retries})...",
-                        file=sys.stderr,
-                    )
-                    await sleep_fn(delay)
-                    continue
-            return {
-                "final_output": "",
-                "latency_seconds": round(perf_counter() - started, 3),
-                "usage": hooks.usage_summary(),
-                "manager_tool_calls": hooks.manager_tool_calls,
-                "specialist_tool_calls": hooks.specialist_tool_calls,
-                "error": f"{type(error).__name__}: {error}",
-            }
-
-
 async def run_policy_rag_eval(
     cases: Sequence[dict[str, Any]],
     *,
@@ -424,41 +371,49 @@ async def run_policy_rag_eval(
     scored_cases: list[dict[str, Any]] = []
     quota_exhausted = False
     first_call = True
+    owns_client = http_client is None
+    client = httpx.AsyncClient(timeout=30) if owns_client else http_client
 
-    for case in cases:
-        session = SQLiteSession(f"eval-policy-{case['id']}") if len(case["turns"]) > 1 else None
-        turn_traces: list[dict[str, Any]] = []
-        try:
-            for turn in case["turns"]:
-                if not first_call and delay_seconds > 0:
-                    await sleep_fn(delay_seconds)
-                first_call = False
-                trace = await _run_turn_with_retry(
-                    turn["message"],
-                    session=session,
-                    api_base_url=api_base_url,
-                    max_retries=max_retries,
-                    model=model,
-                    specialist_model=specialist_model,
-                    http_client=http_client,
-                    run_config=run_config,
-                    sleep_fn=sleep_fn,
-                )
-                turn_traces.append(trace)
-                if trace["error"]:
-                    break
-        except DailyQuotaExhaustedError as error:
-            print(f"Daily quota exhausted during {case['id']}: {error}", file=sys.stderr)
-            quota_exhausted = True
-        finally:
-            if session is not None:
-                session.close()
+    try:
+        for case in cases:
+            session = SQLiteSession(f"eval-policy-{case['id']}") if len(case["turns"]) > 1 else None
+            turn_traces: list[dict[str, Any]] = []
+            try:
+                for turn in case["turns"]:
+                    if not first_call and delay_seconds > 0:
+                        await sleep_fn(delay_seconds)
+                    first_call = False
+                    trace = await run_turn_with_retry(
+                        turn["message"],
+                        session=session,
+                        api_base_url=api_base_url,
+                        max_retries=max_retries,
+                        model=model,
+                        specialist_model=specialist_model,
+                        http_client=client,
+                        run_config=run_config,
+                        sleep_fn=sleep_fn,
+                    )
+                    turn_traces.append(trace)
+                    if trace["error"]:
+                        break
+            except DailyQuotaExhaustedError as error:
+                print(f"Daily quota exhausted during {case['id']}: {error}", file=sys.stderr)
+                quota_exhausted = True
+            finally:
+                if session is not None:
+                    session.close()
 
-        if turn_traces:
-            raw_cases.append({"case": case, "turn_traces": turn_traces})
-            scored_cases.append(score_policy_rag_case(case, turn_traces))
-        if quota_exhausted:
-            break
+            if turn_traces:
+                raw_cases.append({"case": case, "turn_traces": turn_traces})
+                scored_cases.append(score_policy_rag_case(case, turn_traces))
+            if quota_exhausted:
+                break
+    finally:
+        if owns_client:
+            await client.aclose()
+        if model is None and specialist_model is None:
+            await close_cached_clients()
 
     return {
         "quota_exhausted": quota_exhausted,

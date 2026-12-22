@@ -166,6 +166,34 @@ class RetrievalEvalTests(unittest.TestCase):
             saved = json.loads(out_path.read_text(encoding="utf-8"))
             self.assertEqual(saved["summary"]["overall"]["methods"]["hnsw"]["mrr"], 0.5)
 
+    def test_from_results_preserves_mrr_beyond_top_ten(self):
+        ranked = [f"X{i:02d}" for i in range(1, 12)] + ["AMS"]
+        case = {"id": "r12", "category": "lexical", "query": "canals", "expected_airports": ["AMS"]}
+        scored = eval_retrieval.score_retrieval_case(case, {"bm25": ranked, "hnsw": [], "hybrid_rrf": []})
+        self.assertEqual(len(scored["rankings"]["bm25"]), 12)
+        recomputed = eval_retrieval.recompute_retrieval_results({"cases": [scored]})
+        self.assertAlmostEqual(recomputed["summary"]["overall"]["methods"]["bm25"]["mrr"], round(1 / 12, 4))
+
+        from evals import eval_policy_retrieval
+
+        chunk_ranked = [{"airline_code": "A3", "section_heading": f"S{i}"} for i in range(1, 12)] + [
+            {"airline_code": "A3", "section_heading": "Target"}
+        ]
+        pol_case = {
+            "id": "p12",
+            "category": "semantic",
+            "query": "q",
+            "expected_chunks": [{"airline_code": "A3", "section_heading": "Target"}],
+        }
+        pol_scored = eval_policy_retrieval.score_policy_retrieval_case(
+            pol_case, {"bm25": chunk_ranked, "hnsw": [], "hybrid_rrf": []},
+        )
+        self.assertEqual(len(pol_scored["rankings"]["bm25"]), 12)
+        pol_recomputed = eval_policy_retrieval.recompute_policy_retrieval_results(
+            {"methods": ["bm25", "hnsw", "hybrid_rrf"], "cases": [pol_scored]}
+        )
+        self.assertAlmostEqual(pol_recomputed["summary"]["overall"]["methods"]["bm25"]["mrr"], round(1 / 12, 4))
+
 
 class AgentEvalTests(unittest.IsolatedAsyncioTestCase):
     def test_agent_dataset_structure(self):
@@ -375,6 +403,40 @@ class AgentEvalTests(unittest.IsolatedAsyncioTestCase):
         trace = result["raw_cases"][0]["turn_traces"][0]
         self.assertEqual([c["name"] for c in trace["manager_tool_calls"]], ["exact_flight_search"])
         self.assertEqual([c["name"] for c in trace["specialist_tool_calls"]], ["search_exact_flights"])
+
+    async def test_run_turn_with_retry_restores_session_on_429(self):
+        from agents import SQLiteSession
+
+        session = SQLiteSession("retry-session-test")
+        self.addCleanup(session.close)
+        await session.add_items([{"role": "user", "content": "prior message"}])
+        attempts = 0
+
+        async def flaky_run(message, *, session, **kwargs):
+            nonlocal attempts
+            attempts += 1
+            await session.add_items([{"role": "user", "content": message}])
+            if attempts == 1:
+                raise FakeRateLimitError("Too many requests", headers={"Retry-After": "0"})
+            return type("FakeResult", (), {"final_output": "ok"})()
+
+        async def noop_sleep(_delay):
+            return None
+
+        with patch("evals.eval_agent.run_manager_query", side_effect=flaky_run):
+            trace = await eval_agent.run_turn_with_retry(
+                "new message",
+                session=session,
+                api_base_url="http://api",
+                max_retries=2,
+                sleep_fn=noop_sleep,
+            )
+
+        self.assertIsNone(trace["error"])
+        self.assertEqual(attempts, 2)
+        items = await session.get_items()
+        user_contents = [item["content"] for item in items if item.get("role") == "user"]
+        self.assertEqual(user_contents, ["prior message", "new message"])
 
 
 if __name__ == "__main__":

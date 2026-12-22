@@ -1,10 +1,11 @@
-"""BM25 keyword retrieval for destination candidates, before rank fusion."""
+"""BM25 keyword retrieval for destination candidates and shared generic ranking."""
 
 from collections import Counter
 from dataclasses import dataclass
+from functools import lru_cache
 import math
 import re
-from typing import Sequence
+from typing import Callable, Sequence, TypeVar
 
 from psycopg.rows import dict_row
 
@@ -13,6 +14,7 @@ from scripts.db import get_connection
 
 K1 = 1.2
 B = 0.75
+_T = TypeVar("_T")
 
 
 @dataclass(frozen=True)
@@ -38,6 +40,72 @@ def tokenize(text: str) -> list[str]:
     return re.findall(r"[^\W_]+", text.casefold())
 
 
+@lru_cache(maxsize=4096)
+def _tokenize_counts(text: str) -> tuple[tuple[tuple[str, int], ...], int]:
+    """Return cached immutable (token, count) pairs and total token length."""
+    tokens = tokenize(text)
+    counts = Counter(tokens)
+    return tuple(counts.items()), len(tokens)
+
+
+def rank_bm25_items(
+    query: str,
+    items: Sequence[_T],
+    *,
+    text_fn: Callable[[_T], str],
+    id_fn: Callable[[_T], int],
+    filter_fn: Callable[[_T], bool] | None = None,
+    limit: int = 20,
+) -> list[tuple[_T, float]]:
+    """Rank arbitrary items with Lucene-style BM25 using full-corpus statistics.
+
+    Query terms are deduplicated. Corpus IDF and average document length always
+    include every item; optional ``filter_fn`` is applied before the limit.
+    Only positive-score items are returned, ordered by score desc then ID asc.
+    """
+    if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1:
+        raise ValueError("limit must be a positive integer")
+    query_terms = sorted(set(tokenize(query)))
+    if not query_terms or not items:
+        return []
+
+    term_counts: list[dict[str, int]] = []
+    lengths: list[int] = []
+    doc_freq: Counter[str] = Counter()
+    for item in items:
+        pairs, length = _tokenize_counts(text_fn(item))
+        counts = dict(pairs)
+        term_counts.append(counts)
+        lengths.append(length)
+        doc_freq.update(counts.keys())
+
+    average_length = sum(lengths) / len(items)
+    if average_length == 0:
+        return []
+
+    num_docs = len(items)
+    idf = {
+        term: math.log1p((num_docs - doc_freq[term] + 0.5) / (doc_freq[term] + 0.5))
+        for term in query_terms
+    }
+
+    scored: list[tuple[_T, float]] = []
+    for item, counts, length in zip(items, term_counts, lengths):
+        if filter_fn is not None and not filter_fn(item):
+            continue
+        normalization = K1 * (1 - B + B * length / average_length)
+        score = sum(
+            idf[term] * counts[term] * (K1 + 1) / (counts[term] + normalization)
+            for term in query_terms
+            if term in counts
+        )
+        if score > 0:
+            scored.append((item, score))
+
+    scored.sort(key=lambda pair: (-pair[1], id_fn(pair[0])))
+    return scored[:limit]
+
+
 def rank_destinations_bm25(
     description: str,
     documents: Sequence[DestinationDocument],
@@ -52,48 +120,31 @@ def rank_destinations_bm25(
     but results without an airport are excluded. Optional eligibility is applied
     before the limit without changing corpus statistics. Ties use destination ID.
     """
-    if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1:
-        raise ValueError("limit must be a positive integer")
-    query_terms = sorted(set(tokenize(description)))
-    if not query_terms or not documents:
-        return []
-    frequencies = [
-        Counter(tokenize(f"{document.city} {document.country} {document.description}"))
-        for document in documents
-    ]
-    lengths = [sum(frequency.values()) for frequency in frequencies]
-    average_length = sum(lengths) / len(documents)
-    if average_length == 0:
-        return []
-    document_frequency = Counter(
-        term for frequency in frequencies for term in frequency
-    )
-    idf = {
-        term: math.log1p((len(documents) - document_frequency[term] + 0.5)
-                        / (document_frequency[term] + 0.5))
-        for term in query_terms
-    }
-    matches = []
-    for document, frequency, length in zip(documents, frequencies, lengths):
+    def _is_eligible(document: DestinationDocument) -> bool:
         if document.airport_code is None:
-            continue
+            return False
         if eligible_destination_ids is not None and document.destination_id not in eligible_destination_ids:
-            continue
-        normalization = K1 * (1 - B + B * length / average_length)
-        score = sum(
-            idf[term] * frequency[term] * (K1 + 1) / (frequency[term] + normalization)
-            for term in query_terms if frequency[term]
+            return False
+        return True
+
+    ranked = rank_bm25_items(
+        description,
+        documents,
+        text_fn=lambda doc: f"{doc.city} {doc.country} {doc.description}",
+        id_fn=lambda doc: doc.destination_id,
+        filter_fn=_is_eligible,
+        limit=limit,
+    )
+    return [
+        BM25DestinationMatch(
+            destination_id=document.destination_id,
+            airport_code=document.airport_code,
+            city=document.city,
+            country=document.country,
+            score=score,
         )
-        if score > 0:
-            matches.append(BM25DestinationMatch(
-                destination_id=document.destination_id,
-                airport_code=document.airport_code,
-                city=document.city,
-                country=document.country,
-                score=score,
-            ))
-    matches.sort(key=lambda match: (-match.score, match.destination_id))
-    return matches[:limit]
+        for document, score in ranked
+    ]
 
 
 def search_bm25_with_connection(

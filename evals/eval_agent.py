@@ -12,9 +12,11 @@ from pathlib import Path
 from time import perf_counter
 from typing import Any, Sequence
 
+import httpx
 from agents import RunHooks, SQLiteSession
 
 from flight_agents.manager import run_manager_query
+from flight_agents.model_provider import close_cached_clients
 from scripts.seed_airlines import AIRLINES
 from scripts.seed_airports import AIRPORTS
 
@@ -595,7 +597,7 @@ def retry_delay_seconds(
     return min(max_delay, base_delay * (2 ** attempt))
 
 
-async def _run_turn_with_retry(
+async def run_turn_with_retry(
     message: str,
     *,
     session,
@@ -607,6 +609,7 @@ async def _run_turn_with_retry(
     run_config=None,
     sleep_fn=asyncio.sleep,
 ) -> dict[str, Any]:
+    prior_items = await session.get_items() if session is not None else None
     for attempt in range(max_retries + 1):
         hooks = EvalRunHooks()
         started = perf_counter()
@@ -634,6 +637,10 @@ async def _run_turn_with_retry(
                 if is_daily_quota_error(error):
                     raise DailyQuotaExhaustedError(str(error)) from error
                 if attempt < max_retries:
+                    if session is not None:
+                        await session.clear_session()
+                        if prior_items:
+                            await session.add_items(prior_items)
                     delay = retry_delay_seconds(error, attempt)
                     print(
                         f"Rate limit (429), retrying in {delay:.1f}s (attempt {attempt + 1}/{max_retries})...",
@@ -649,6 +656,9 @@ async def _run_turn_with_retry(
                 "specialist_tool_calls": hooks.specialist_tool_calls,
                 "error": f"{type(error).__name__}: {error}",
             }
+
+
+_run_turn_with_retry = run_turn_with_retry
 
 
 async def run_agent_eval(
@@ -667,41 +677,49 @@ async def run_agent_eval(
     scored_cases: list[dict[str, Any]] = []
     quota_exhausted = False
     first_call = True
+    owns_client = http_client is None
+    client = httpx.AsyncClient(timeout=30) if owns_client else http_client
 
-    for case in cases:
-        session = SQLiteSession(f"eval-{case['id']}") if len(case["turns"]) > 1 else None
-        turn_traces: list[dict[str, Any]] = []
-        try:
-            for turn in case["turns"]:
-                if not first_call and delay_seconds > 0:
-                    await sleep_fn(delay_seconds)
-                first_call = False
-                trace = await _run_turn_with_retry(
-                    turn["message"],
-                    session=session,
-                    api_base_url=api_base_url,
-                    max_retries=max_retries,
-                    model=model,
-                    specialist_model=specialist_model,
-                    http_client=http_client,
-                    run_config=run_config,
-                    sleep_fn=sleep_fn,
-                )
-                turn_traces.append(trace)
-                if trace["error"]:
-                    break
-        except DailyQuotaExhaustedError as error:
-            print(f"Daily quota exhausted during {case['id']}: {error}", file=sys.stderr)
-            quota_exhausted = True
-        finally:
-            if session is not None:
-                session.close()
+    try:
+        for case in cases:
+            session = SQLiteSession(f"eval-{case['id']}") if len(case["turns"]) > 1 else None
+            turn_traces: list[dict[str, Any]] = []
+            try:
+                for turn in case["turns"]:
+                    if not first_call and delay_seconds > 0:
+                        await sleep_fn(delay_seconds)
+                    first_call = False
+                    trace = await run_turn_with_retry(
+                        turn["message"],
+                        session=session,
+                        api_base_url=api_base_url,
+                        max_retries=max_retries,
+                        model=model,
+                        specialist_model=specialist_model,
+                        http_client=client,
+                        run_config=run_config,
+                        sleep_fn=sleep_fn,
+                    )
+                    turn_traces.append(trace)
+                    if trace["error"]:
+                        break
+            except DailyQuotaExhaustedError as error:
+                print(f"Daily quota exhausted during {case['id']}: {error}", file=sys.stderr)
+                quota_exhausted = True
+            finally:
+                if session is not None:
+                    session.close()
 
-        if turn_traces:
-            raw_cases.append({"case": case, "turn_traces": turn_traces})
-            scored_cases.append(score_agent_case(case, turn_traces))
-        if quota_exhausted:
-            break
+            if turn_traces:
+                raw_cases.append({"case": case, "turn_traces": turn_traces})
+                scored_cases.append(score_agent_case(case, turn_traces))
+            if quota_exhausted:
+                break
+    finally:
+        if owns_client:
+            await client.aclose()
+        if model is None and specialist_model is None:
+            await close_cached_clients()
 
     return {
         "quota_exhausted": quota_exhausted,

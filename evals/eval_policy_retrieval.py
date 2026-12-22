@@ -8,10 +8,14 @@ from time import perf_counter
 from typing import Sequence
 
 from scripts.db import get_connection
-from services.embeddings import embed_destination_query
+from services.embeddings import embed_destination_query, get_embedding_model
 from services.policy_rag import (
     fuse_policy_candidates,
+    get_min_hnsw_similarity,
+    get_min_rerank_score,
+    get_min_rrf_score,
     get_rerank_candidate_pool,
+    get_reranker_model,
     is_rerank_enabled,
     rerank_policy_candidates,
     search_policy_bm25_with_connection,
@@ -65,7 +69,8 @@ def score_policy_retrieval_case(
     saved_rankings = {}
     for method in methods:
         ranked = list(rankings.get(method, []))
-        saved_rankings[method] = ranked[:10]
+        # Persist the full scored ranking so --from-results matches live MRR.
+        saved_rankings[method] = ranked
         scores[method] = {
             "hit_at_1": compute_policy_hit_at_k(ranked, expected, 1),
             "hit_at_5": compute_policy_hit_at_k(ranked, expected, 5),
@@ -160,9 +165,21 @@ def evaluate_policy_retrieval_cases(
     cases: Sequence[dict],
     *,
     with_rerank: bool = False,
+    use_production_floors: bool = True,
 ) -> tuple[list[dict], list[str]]:
     methods = list(BASE_METHODS) + (["hybrid_rerank"] if with_rerank else [])
-    pool = max(20, get_rerank_candidate_pool())
+    rerank_pool_size = get_rerank_candidate_pool()
+    pool = max(20, rerank_pool_size)
+    hnsw_floor = get_min_hnsw_similarity() if use_production_floors else -1.0
+    rrf_floor = get_min_rrf_score() if use_production_floors else 0.0
+    rerank_floor = get_min_rerank_score() if use_production_floors else -100.0
+
+    # Warm up models before timing so cold-start loads do not skew latency metrics.
+    if cases:
+        get_embedding_model()
+        if with_rerank:
+            get_reranker_model()
+
     scored = []
     with get_connection() as connection:
         for case in cases:
@@ -178,18 +195,23 @@ def evaluate_policy_retrieval_cases(
             t1 = perf_counter()
             embedding = embed_destination_query(query)
             hnsw_matches = search_policy_hnsw_with_connection(
-                connection, embedding, airline_code=airline_code, limit=pool, min_similarity=-1.0,
+                connection, embedding, airline_code=airline_code, limit=pool, min_similarity=hnsw_floor,
             )
             hnsw_ms = (perf_counter() - t1) * 1000
 
             t2 = perf_counter()
             rrf_matches = fuse_policy_candidates(bm25_matches, hnsw_matches, limit=pool)
+            rrf_output = (
+                [item for item in rrf_matches if item.rrf_score >= rrf_floor]
+                if use_production_floors
+                else rrf_matches
+            )
             rrf_ms = bm25_ms + hnsw_ms + (perf_counter() - t2) * 1000
 
             rankings = {
                 "bm25": _serialize_matches(bm25_matches),
                 "hnsw": _serialize_matches(hnsw_matches),
-                "hybrid_rrf": _serialize_matches(rrf_matches),
+                "hybrid_rrf": _serialize_matches(rrf_output),
             }
             latencies = {
                 "bm25": bm25_ms,
@@ -199,8 +221,9 @@ def evaluate_policy_retrieval_cases(
 
             if with_rerank:
                 t3 = perf_counter()
+                rerank_input = rrf_matches[:rerank_pool_size] if use_production_floors else rrf_matches
                 reranked = rerank_policy_candidates(
-                    query, rrf_matches, top_k=10, min_rerank_score=-100.0,
+                    query, rerank_input, top_k=10, min_rerank_score=rerank_floor,
                 )
                 rerank_ms = rrf_ms + (perf_counter() - t3) * 1000
                 rankings["hybrid_rerank"] = _serialize_matches(reranked)
@@ -235,6 +258,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Evaluate BM25, HNSW, RRF, and optional reranking on airline policies")
     parser.add_argument("--cases", default=str(DEFAULT_CASES_PATH))
     parser.add_argument("--with-rerank", action="store_true", default=is_rerank_enabled())
+    parser.add_argument("--no-floors", action="store_true", help="Disable production similarity/RRF/rerank score floors")
     parser.add_argument("--output", help="Optional JSON output path")
     parser.add_argument("--from-results", help="Recompute metrics offline from a saved JSON file")
     args = parser.parse_args(argv)
@@ -244,7 +268,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         result = recompute_policy_retrieval_results(payload)
     else:
         cases = json.loads(Path(args.cases).read_text(encoding="utf-8"))
-        scored, methods = evaluate_policy_retrieval_cases(cases, with_rerank=args.with_rerank)
+        scored, methods = evaluate_policy_retrieval_cases(
+            cases,
+            with_rerank=args.with_rerank,
+            use_production_floors=not args.no_floors,
+        )
         result = {
             "methods": methods,
             "summary": aggregate_policy_retrieval_metrics(scored, methods=methods),

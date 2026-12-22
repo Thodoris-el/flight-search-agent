@@ -49,7 +49,8 @@ async def call_exact_search_api(
         raise ExactSearchError("Flight search API could not be reached.") from error
     try:
         result = FlightSearchResponse.model_validate(response.json())
-        event("api.results", count=len(result.offers), result=result.model_dump(mode="json"))
+        event("api.results", count=len(result.offers), offer_ids=[offer.offer_id for offer in result.offers])
+        event("api.results.payload", level=logging.DEBUG, result=result.model_dump(mode="json"))
         return result
     except (ValueError, ValidationError) as error:
         event("api.invalid_response", level=logging.ERROR, error_type=type(error).__name__)

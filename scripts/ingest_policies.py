@@ -242,10 +242,11 @@ def ingest_policy_files(
     *,
     embed_fn: Callable[[Sequence[str]], Sequence[Sequence[float]]] | None = None,
     force: bool = False,
+    prune: bool = False,
 ) -> dict[str, int]:
-    """Ingest parsed policy documents idempotently with SHA-256 skip logic."""
+    """Ingest parsed policy documents idempotently with SHA-256 skip logic and optional pruning."""
     embed = embed_fn or embed_texts
-    stats = {"ingested": 0, "skipped": 0, "chunks_written": 0}
+    stats = {"ingested": 0, "skipped": 0, "chunks_written": 0, "deleted": 0}
 
     with connection.transaction():
         with connection.cursor() as cursor:
@@ -322,6 +323,19 @@ def ingest_policy_files(
                 stats["ingested"] += 1
                 stats["chunks_written"] += len(doc.chunks)
 
+    if prune:
+        active_paths = [doc.source_path for doc in documents]
+        with connection.transaction():
+            with connection.cursor() as cursor:
+                if active_paths:
+                    cursor.execute(
+                        "DELETE FROM policy_documents WHERE NOT (source_path = ANY(%s))",
+                        (active_paths,),
+                    )
+                else:
+                    cursor.execute("DELETE FROM policy_documents")
+                stats["deleted"] = max(0, cursor.rowcount)
+
     return stats
 
 
@@ -346,11 +360,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
 
     with get_connection() as connection:
-        stats = ingest_policy_files(connection, documents, force=args.force)
+        stats = ingest_policy_files(connection, documents, force=args.force, prune=True)
 
     print(
         f"Policy ingestion complete: {stats['ingested']} ingested, "
-        f"{stats['skipped']} skipped, {stats['chunks_written']} chunks written."
+        f"{stats['skipped']} skipped, {stats['chunks_written']} chunks written, "
+        f"{stats['deleted']} deleted."
     )
     return 0
 

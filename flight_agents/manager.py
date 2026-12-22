@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import logging
 import os
 import sys
 from typing import Literal
@@ -11,7 +12,7 @@ import httpx
 from pydantic import BaseModel, ConfigDict, Field
 
 from flight_agents.logging import TerminalAgentHooks
-from flight_agents.model_provider import configured_model
+from flight_agents.model_provider import close_cached_clients, configured_model
 from scripts.observability import event, logged_run
 
 from flight_agents.exact_query import create_exact_query_agent
@@ -179,7 +180,9 @@ async def chat():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     session = SQLiteSession("flight-chat")
+    http_client = httpx.AsyncClient(timeout=30)
     try:
+        agent = create_manager_agent(http_client=http_client)
         print("Flight assistant. Type exit or quit to finish.")
         while True:
             try:
@@ -190,9 +193,16 @@ async def chat():
                 break
             if not message.strip():
                 continue
-            result = await run_manager_query(message, session=session)
-            print(f"Assistant: {result.final_output}")
+            try:
+                event("user.message", message=message)
+                result = await Runner.run(agent, input=message, session=session, max_turns=MAX_TURNS)
+                print(f"Assistant: {result.final_output}")
+            except Exception as error:
+                event("manager.chat.error", level=logging.ERROR, error_type=type(error).__name__)
+                print(f"Sorry, something went wrong ({type(error).__name__}: {error}). Please try again.")
     finally:
+        await http_client.aclose()
+        await close_cached_clients()
         session.close()
 
 

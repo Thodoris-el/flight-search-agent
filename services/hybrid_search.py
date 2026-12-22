@@ -1,15 +1,14 @@
-from scripts.observability import event
-
 from psycopg.rows import dict_row
 
 from api.schemas import AirportLocation, HybridFlightSearchRequest, HybridFlightSearchResponse, Location
 from scripts.db import get_connection
+from scripts.observability import event
 from services.airports import resolve_airport_codes
-from services.bm25 import search_bm25_with_connection
+from services.bm25 import BM25DestinationMatch, search_bm25_with_connection
 from services.embeddings import embed_destination_query
 from services.flight_eligibility import FLIGHT_ELIGIBILITY_SQL
 from services.flight_search import build_flight_offers
-from services.hnsw import search_hnsw_with_connection
+from services.hnsw import HNSWDestinationMatch, search_hnsw_with_connection
 from services.rrf import RRFDestinationMatch, reciprocal_rank_fusion
 
 
@@ -39,10 +38,18 @@ def search_hybrid_destinations(criteria: HybridFlightSearchRequest) -> list[RRFD
         return rank_hybrid_with_connection(connection, criteria, departure_codes)
 
 
-def rank_hybrid_with_connection(connection, criteria, departure_codes) -> list[RRFDestinationMatch]:
+def retrieve_hybrid_components_with_connection(
+    connection,
+    criteria: HybridFlightSearchRequest,
+    departure_codes: list[str],
+    *,
+    candidate_limit: int = 20,
+    rrf_limit: int = 10,
+) -> tuple[list[BM25DestinationMatch], list[HNSWDestinationMatch], list[RRFDestinationMatch]]:
+    """Run eligibility, BM25, HNSW, and RRF retrieval and return all three rankings."""
     event("hybrid.airports", departure_codes=departure_codes)
     if not departure_codes:
-        return []
+        return [], [], []
     with connection.cursor(row_factory=dict_row) as cursor:
         cursor.execute(
             "SELECT d.id FROM destinations d WHERE " + FLIGHT_ELIGIBILITY_SQL,
@@ -51,21 +58,26 @@ def rank_hybrid_with_connection(connection, criteria, departure_codes) -> list[R
         eligible_ids = {row["id"] for row in cursor.fetchall()}
     event("hybrid.eligible", destinations=len(eligible_ids))
     if not eligible_ids:
-        return []
+        return [], [], []
     bm25_matches = search_bm25_with_connection(
         connection, criteria.destination_description,
-        limit=20, eligible_destination_ids=eligible_ids,
+        limit=candidate_limit, eligible_destination_ids=eligible_ids,
     )
     event("hybrid.bm25", candidates=len(bm25_matches))
     event("hybrid.embedding.start")
     embedding = embed_destination_query(criteria.destination_description)
     hnsw_matches = search_hnsw_with_connection(
         connection, embedding, departure_codes=departure_codes,
-        max_price=criteria.max_price, limit=20,
+        max_price=criteria.max_price, limit=candidate_limit,
     )
     event("hybrid.hnsw", candidates=len(hnsw_matches))
-    matches = reciprocal_rank_fusion(bm25_matches, hnsw_matches, limit=10)
-    event("hybrid.rrf", destinations=len(matches), ranking=matches)
+    rrf_matches = reciprocal_rank_fusion(bm25_matches, hnsw_matches, limit=rrf_limit)
+    event("hybrid.rrf", destinations=len(rrf_matches), ranking=rrf_matches)
+    return bm25_matches, hnsw_matches, rrf_matches
+
+
+def rank_hybrid_with_connection(connection, criteria, departure_codes) -> list[RRFDestinationMatch]:
+    _, _, matches = retrieve_hybrid_components_with_connection(connection, criteria, departure_codes)
     return matches
 
 
@@ -86,7 +98,7 @@ def search_hybrid_with_connection(connection, criteria: HybridFlightSearchReques
                 JOIN destinations d ON d.id = ranked.destination_id
                 JOIN LATERAL (
                     SELECT fo.* FROM flight_offers fo
-                    WHERE fo.currency = 'EUR' AND fo.price <= %s
+                    WHERE fo.currency = 'EUR' AND fo.price <= %s AND fo.available_seats > 0
                       AND EXISTS (
                         SELECT 1 FROM itineraries outbound
                         JOIN LATERAL (

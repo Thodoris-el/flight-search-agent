@@ -21,7 +21,7 @@ FLIGHT_ELIGIBILITY_SQL = """
         WHERE outbound.direction = 'outbound'
           AND origin.iata_code = ANY(%s)
           AND last_leg.destination_airport_id = d.airport_id
-          AND fo.currency = 'EUR' AND fo.price <= %s
+          AND fo.currency = 'EUR' AND fo.price <= %s AND fo.available_seats > 0
         OFFSET 0
     )
 """

@@ -1,10 +1,11 @@
-from scripts.observability import event
+import logging
 
 from fastapi import APIRouter, HTTPException, status
-from psycopg import OperationalError
+from psycopg import InterfaceError, OperationalError
 
 from api.schemas import APIError, FlightSearchRequest, FlightSearchResponse
 from api.schemas import HybridFlightSearchRequest, HybridFlightSearchResponse
+from scripts.observability import event
 from services.flight_search import search_flights as find_flights
 from services.hybrid_search import search_hybrid_flights as find_hybrid_flights
 
@@ -38,9 +39,20 @@ def search_flights(criteria: FlightSearchRequest) -> FlightSearchResponse:
     try:
         event("search.criteria", search="find_flights", criteria=criteria.model_dump(mode="json"))
         result = find_flights(criteria)
-        event("search.results", search="find_flights", count=len(result.offers), result=result.model_dump(mode="json"))
+        event(
+            "search.results",
+            search="find_flights",
+            count=len(result.offers),
+            offer_ids=[offer.offer_id for offer in result.offers],
+        )
+        event(
+            "search.results.payload",
+            level=logging.DEBUG,
+            search="find_flights",
+            result=result.model_dump(mode="json"),
+        )
         return result
-    except OperationalError as error:
+    except (OperationalError, InterfaceError) as error:
         event("search.database_unavailable", error_type=type(error).__name__)
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -73,9 +85,20 @@ def hybrid_search_flights(criteria: HybridFlightSearchRequest) -> HybridFlightSe
     try:
         event("search.criteria", search="find_hybrid_flights", criteria=criteria.model_dump(mode="json"))
         result = find_hybrid_flights(criteria)
-        event("search.results", search="find_hybrid_flights", count=len(result.offers), result=result.model_dump(mode="json"))
+        event(
+            "search.results",
+            search="find_hybrid_flights",
+            count=len(result.offers),
+            offer_ids=[offer.offer_id for offer in result.offers],
+        )
+        event(
+            "search.results.payload",
+            level=logging.DEBUG,
+            search="find_hybrid_flights",
+            result=result.model_dump(mode="json"),
+        )
         return result
-    except OperationalError as error:
+    except (OperationalError, InterfaceError) as error:
         event("search.database_unavailable", error_type=type(error).__name__)
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,

@@ -21,7 +21,7 @@ def search_with_connection(connection, criteria: FlightSearchRequest) -> FlightS
             WITH cheapest AS (
                 SELECT fo.*
                 FROM flight_offers fo
-                WHERE fo.currency = 'EUR' AND fo.price <= %s
+                WHERE fo.currency = 'EUR' AND fo.price <= %s AND fo.available_seats > 0
                   AND EXISTS (
                     SELECT 1
                     FROM itineraries outbound

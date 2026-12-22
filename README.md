@@ -443,7 +443,7 @@ Re-running skips unchanged files via SHA-256 `content_hash`. Pass `--force` to f
 
 `POST /policies/search` (`operation_id="search_airline_policies"`) runs synchronous full-corpus BM25 + filtered pgvector HNSW + RRF in FastAPI's worker threadpool (returning HTTP 503 on database failures).
 
-Set `POLICY_RERANK_ENABLED=true` to enable lazy-loaded CrossEncoder reranking (`cross-encoder/ms-marco-MiniLM-L6-v2`) over the top candidate pool (`POLICY_RERANK_CANDIDATES`, default `15`) with relevance floors `POLICY_MIN_RERANK_SCORE` (default `-2.0`) and `POLICY_MIN_RRF_SCORE` (default `0.015`).
+Set `POLICY_RERANK_ENABLED=true` to enable lazy-loaded CrossEncoder reranking (`cross-encoder/ms-marco-MiniLM-L6-v2`) over the top candidate pool (`POLICY_RERANK_CANDIDATES`, default `15`) with relevance floors `POLICY_MIN_RERANK_SCORE` (default `-2.0`), `POLICY_MIN_RRF_SCORE` (default `0.016`), and `POLICY_MIN_HNSW_SIMILARITY` (default `0.25`).
 
 - **Latency trade-off:** `ms-marco-MiniLM-L6-v2` adds noticeable per-query CPU latency (typically a few hundred ms to >1s depending on CPU and candidate count) in exchange for higher precision on nuanced cross-airline clauses. Keep it disabled when low latency is critical.
 - **Multilingual upgrade path:** For non-English queries, swap the reranker for a multilingual cross-encoder (e.g., `BAAI/bge-reranker-v2-m3` or `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`) and a multilingual embedding model.

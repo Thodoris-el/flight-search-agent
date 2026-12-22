@@ -3,7 +3,7 @@
 from dataclasses import asdict
 
 from fastapi import APIRouter, HTTPException, status
-from psycopg import OperationalError
+from psycopg import InterfaceError, OperationalError
 
 from api.policy_schemas import PolicyChunkOutput, PolicySearchRequest, PolicySearchResponse
 from api.schemas import APIError
@@ -50,7 +50,7 @@ def search_airline_policies(criteria: PolicySearchRequest) -> PolicySearchRespon
             citations=[f"[{c.airline_code}:{c.section_heading}]" for c in result.chunks],
         )
         return result
-    except OperationalError as error:
+    except (OperationalError, InterfaceError) as error:
         event("policy.search.database_unavailable", error_type=type(error).__name__)
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,

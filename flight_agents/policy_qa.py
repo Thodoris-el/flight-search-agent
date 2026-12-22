@@ -57,7 +57,12 @@ async def call_policy_search_api(
         raise PolicySearchError("Policy search API could not be reached.") from error
     try:
         result = PolicySearchResponse.model_validate(response.json())
-        event("api.results", count=len(result.chunks), result=result.model_dump(mode="json"))
+        event(
+            "api.results",
+            count=len(result.chunks),
+            citations=[f"[{chunk.airline_code}:{chunk.section_heading}]" for chunk in result.chunks],
+        )
+        event("api.results.payload", level=logging.DEBUG, result=result.model_dump(mode="json"))
         return result
     except (ValueError, ValidationError) as error:
         event("api.invalid_response", level=logging.ERROR, error_type=type(error).__name__)
@@ -107,7 +112,7 @@ def create_policy_qa_agent(
         model=configured_model(model),
         hooks=TerminalAgentHooks(),
         tools=[search_airline_policies],
-        model_settings=ModelSettings(parallel_tool_calls=False),
+        model_settings=ModelSettings(tool_choice="required", parallel_tool_calls=False),
     )
 
 

@@ -4,12 +4,13 @@ from dataclasses import dataclass
 from decimal import Decimal
 import math
 import re
+import threading
 from typing import Sequence
 
 from psycopg.rows import dict_row
+from pydantic import TypeAdapter
 
 from api.schemas import Price
-from pydantic import TypeAdapter
 from scripts.db import get_connection
 from services.embeddings import EMBEDDING_DIMENSIONS, embed_destination_query
 from services.flight_eligibility import FLIGHT_ELIGIBILITY_SQL
@@ -69,6 +70,73 @@ SCAN_SETTINGS = {
     "hnsw.scan_mem_multiplier": "2",
 }
 
+_VERIFIED_PGVECTOR_LOCK = threading.Lock()
+_VERIFIED_PGVECTOR_TARGETS: set[tuple[str, int, str]] = set()
+
+
+def _pgvector_cache_key(connection) -> tuple[str, int, str] | None:
+    info = getattr(connection, "info", None)
+    if info is None:
+        return None
+    host = getattr(info, "host", None)
+    port = getattr(info, "port", None)
+    dbname = getattr(info, "dbname", None)
+    if host is None and dbname is None:
+        return None
+    return (str(host or ""), int(port or 0), str(dbname or ""))
+
+
+def _ensure_pgvector_version(connection, cursor) -> None:
+    cache_key = _pgvector_cache_key(connection)
+    if cache_key is not None:
+        with _VERIFIED_PGVECTOR_LOCK:
+            if cache_key in _VERIFIED_PGVECTOR_TARGETS:
+                return
+    cursor.execute("SELECT extversion FROM pg_extension WHERE extname = 'vector'")
+    version = cursor.fetchone()
+    if not version or tuple(int(part) for part in version["extversion"].split(".")[:3]) < (0, 8, 0):
+        raise RuntimeError("Filtered HNSW retrieval requires pgvector >= 0.8.0")
+    if cache_key is not None:
+        with _VERIFIED_PGVECTOR_LOCK:
+            _VERIFIED_PGVECTOR_TARGETS.add(cache_key)
+
+
+def run_hnsw_query_with_fallback(
+    connection,
+    vector: str,
+    *,
+    hnsw_sql: str,
+    exact_sql: str,
+    params: tuple,
+    limit: int,
+) -> list[dict]:
+    """Execute an ordered HNSW query with batched local GUCs and exact underfill fallback."""
+    keys = list(SCAN_SETTINGS.keys())
+    read_sql = "SELECT " + ", ".join(f"current_setting(%s) AS s{i}" for i in range(len(keys)))
+    set_sql = "SELECT " + ", ".join(f"set_config(%s, %s, true) AS s{i}" for i in range(len(keys)))
+    apply_params = tuple(item for key, value in SCAN_SETTINGS.items() for item in (key, value))
+
+    # Works with autocommit connections too; nested calls use a savepoint.
+    with connection.transaction():
+        with connection.cursor(row_factory=dict_row) as cursor:
+            _ensure_pgvector_version(connection, cursor)
+            # Load vector's GUC defaults before saving caller settings.
+            cursor.execute("SELECT %s::vector", (vector,))
+            cursor.execute(read_sql, tuple(keys))
+            previous_row = cursor.fetchone()
+            previous = {key: previous_row[f"s{i}"] for i, key in enumerate(keys)}
+            cursor.execute(set_sql, apply_params)
+            cursor.execute(hnsw_sql, params)
+            rows = cursor.fetchall()
+            if len(rows) < limit:
+                cursor.execute(exact_sql, params)
+                rows = cursor.fetchall()
+            # SET LOCAL lasts until the outer transaction ends. Restore explicitly
+            # so a caller already in a transaction does not inherit these settings.
+            restore_params = tuple(item for key, value in previous.items() for item in (key, value))
+            cursor.execute(set_sql, restore_params)
+    return rows
+
 
 def validate_query_vector(embedding: Sequence[float]) -> str:
     values = [float(value) for value in embedding]
@@ -96,29 +164,14 @@ def search_hnsw_with_connection(
     if any(not isinstance(code, str) or not re.fullmatch(r"[A-Z]{3}", code) for code in departure_codes):
         raise ValueError("departure_codes must contain normalized IATA codes")
     params = (vector, departure_codes, max_price, vector, limit)
-    # Works with autocommit connections too; nested calls use a savepoint.
-    with connection.transaction():
-        with connection.cursor(row_factory=dict_row) as cursor:
-            cursor.execute("SELECT extversion FROM pg_extension WHERE extname = 'vector'")
-            version = cursor.fetchone()
-            if not version or tuple(int(part) for part in version["extversion"].split(".")[:3]) < (0, 8, 0):
-                raise RuntimeError("Filtered HNSW retrieval requires pgvector >= 0.8.0")
-            # Load vector's GUC defaults before saving caller settings.
-            cursor.execute("SELECT %s::vector", (vector,))
-            previous = {}
-            for setting, value in SCAN_SETTINGS.items():
-                cursor.execute("SELECT current_setting(%s) AS value", (setting,))
-                previous[setting] = cursor.fetchone()["value"]
-                cursor.execute("SELECT set_config(%s, %s, true)", (setting, value))
-            cursor.execute(HNSW_SQL, params)
-            rows = cursor.fetchall()
-            if len(rows) < limit:
-                cursor.execute(EXACT_SQL, params)
-                rows = cursor.fetchall()
-            # SET LOCAL lasts until the outer transaction ends. Restore explicitly
-            # so a caller already in a transaction does not inherit these settings.
-            for setting, value in previous.items():
-                cursor.execute("SELECT set_config(%s, %s, true)", (setting, value))
+    rows = run_hnsw_query_with_fallback(
+        connection,
+        vector,
+        hnsw_sql=HNSW_SQL,
+        exact_sql=EXACT_SQL,
+        params=params,
+        limit=limit,
+    )
     return [HNSWDestinationMatch(**row) for row in rows]
 
 

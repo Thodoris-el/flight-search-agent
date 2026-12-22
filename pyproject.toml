@@ -16,4 +16,4 @@ test = ["httpx>=0.27,<1"]
 dependencies = {file = ["requirements.txt"]}
 
 [tool.setuptools.packages.find]
-include = ["scripts*", "api*", "services*", "flight_agents*"]
+include = ["scripts*", "api*", "services*", "flight_agents*", "evals*"]

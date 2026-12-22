@@ -1,8 +1,8 @@
 """Hybrid BM25 + HNSW + RRF policy retrieval with optional CrossEncoder reranking."""
 
-from collections import Counter
 from dataclasses import dataclass
 from functools import lru_cache
+import logging
 import math
 import os
 import re
@@ -12,10 +12,10 @@ from psycopg.rows import dict_row
 
 from scripts.db import get_connection
 from scripts.observability import event
-from services.bm25 import B, K1, tokenize
+from services.bm25 import rank_bm25_items
 from services.embeddings import embed_destination_query
-from services.hnsw import SCAN_SETTINGS, validate_query_vector
-from services.rrf import reciprocal_rank_fusion
+from services.hnsw import run_hnsw_query_with_fallback, validate_query_vector
+from services.rrf import fuse_ranked_lists
 
 
 POLICY_RERANK_MODEL = "cross-encoder/ms-marco-MiniLM-L6-v2"
@@ -33,14 +33,26 @@ def _parse_int_env(name: str, default: int) -> int:
     raw = os.getenv(name)
     if raw is None or not raw.strip():
         return default
-    return int(raw.strip())
+    try:
+        return int(raw.strip())
+    except ValueError:
+        event("policy.config.invalid_int", level=logging.WARNING, env_var=name, value=raw, default=default)
+        return default
 
 
 def _parse_float_env(name: str, default: float) -> float:
     raw = os.getenv(name)
     if raw is None or not raw.strip():
         return default
-    return float(raw.strip())
+    try:
+        value = float(raw.strip())
+    except ValueError:
+        event("policy.config.invalid_float", level=logging.WARNING, env_var=name, value=raw, default=default)
+        return default
+    if not math.isfinite(value):
+        event("policy.config.nonfinite_float", level=logging.WARNING, env_var=name, value=raw, default=default)
+        return default
+    return value
 
 
 def is_rerank_enabled() -> bool:
@@ -56,11 +68,14 @@ def get_min_rerank_score() -> float:
 
 
 def get_min_rrf_score() -> float:
-    return _parse_float_env("POLICY_MIN_RRF_SCORE", 0.015)
+    # With k=60, dual-source hits score >= 2/80 = 0.025 and single-source ranks 1-2
+    # score 1/61 (~0.01639) and 1/62 (~0.01613), while single-source rank 3+ scores
+    # <= 1/63 (~0.01587) and is filtered out unless the other retriever agrees.
+    return _parse_float_env("POLICY_MIN_RRF_SCORE", 0.016)
 
 
 def get_min_hnsw_similarity() -> float:
-    return _parse_float_env("POLICY_MIN_HNSW_SIMILARITY", 0.20)
+    return _parse_float_env("POLICY_MIN_HNSW_SIMILARITY", 0.25)
 
 
 @lru_cache(maxsize=1)
@@ -116,14 +131,6 @@ class PolicyChunkMatch:
     hnsw_rank: int | None
 
 
-@dataclass(frozen=True)
-class _RRFAdapter:
-    destination_id: int
-    airport_code: str
-    city: str
-    country: str
-
-
 def _normalize_airline_code(airline_code: str | None) -> str | None:
     if airline_code is None:
         return None
@@ -141,50 +148,31 @@ def rank_policy_chunks_bm25(
     limit: int = 20,
 ) -> list[PolicyBM25Match]:
     """Rank policy chunks with BM25, keeping full-corpus stats before airline filtering."""
-    if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1:
-        raise ValueError("limit must be a positive integer")
     normalized_airline = _normalize_airline_code(airline_code)
-    query_terms = sorted(set(tokenize(query)))
-    if not query_terms or not documents:
-        return []
-
-    frequencies = [
-        Counter(tokenize(f"{doc.airline_code} {doc.section_heading} {doc.content}"))
-        for doc in documents
-    ]
-    lengths = [sum(freq.values()) for freq in frequencies]
-    average_length = sum(lengths) / len(documents)
-    if average_length == 0:
-        return []
-
-    doc_freq = Counter(term for freq in frequencies for term in freq)
-    idf = {
-        term: math.log1p((len(documents) - doc_freq[term] + 0.5) / (doc_freq[term] + 0.5))
-        for term in query_terms
-    }
-
-    matches: list[PolicyBM25Match] = []
-    for doc, freq, length in zip(documents, frequencies, lengths):
-        if normalized_airline is not None and doc.airline_code.upper() != normalized_airline:
-            continue
-        normalization = K1 * (1 - B + B * length / average_length)
-        score = sum(
-            idf[term] * freq[term] * (K1 + 1) / (freq[term] + normalization)
-            for term in query_terms if freq[term]
+    filter_fn = (
+        (lambda doc: doc.airline_code.upper() == normalized_airline)
+        if normalized_airline is not None
+        else None
+    )
+    ranked = rank_bm25_items(
+        query,
+        documents,
+        text_fn=lambda doc: f"{doc.airline_code} {doc.section_heading} {doc.content}",
+        id_fn=lambda doc: doc.chunk_id,
+        filter_fn=filter_fn,
+        limit=limit,
+    )
+    return [
+        PolicyBM25Match(
+            chunk_id=doc.chunk_id,
+            airline_code=doc.airline_code,
+            section_heading=doc.section_heading,
+            source_path=doc.source_path,
+            content=doc.content,
+            score=score,
         )
-        if score > 0:
-            matches.append(
-                PolicyBM25Match(
-                    chunk_id=doc.chunk_id,
-                    airline_code=doc.airline_code,
-                    section_heading=doc.section_heading,
-                    source_path=doc.source_path,
-                    content=doc.content,
-                    score=score,
-                )
-            )
-    matches.sort(key=lambda match: (-match.score, match.chunk_id))
-    return matches[:limit]
+        for doc, score in ranked
+    ]
 
 
 def search_policy_bm25_with_connection(
@@ -263,29 +251,14 @@ def search_policy_hnsw_with_connection(
         if filtered
         else (vector, vector, limit)
     )
-    hnsw_sql = _policy_hnsw_sql(filtered)
-    exact_sql = _policy_exact_sql(filtered)
-
-    with connection.transaction():
-        with connection.cursor(row_factory=dict_row) as cursor:
-            cursor.execute("SELECT extversion FROM pg_extension WHERE extname = 'vector'")
-            version = cursor.fetchone()
-            if not version or tuple(int(part) for part in version["extversion"].split(".")[:3]) < (0, 8, 0):
-                raise RuntimeError("Filtered HNSW retrieval requires pgvector >= 0.8.0")
-            cursor.execute("SELECT %s::vector", (vector,))
-            previous = {}
-            for setting, value in SCAN_SETTINGS.items():
-                cursor.execute("SELECT current_setting(%s) AS value", (setting,))
-                previous[setting] = cursor.fetchone()["value"]
-                cursor.execute("SELECT set_config(%s, %s, true)", (setting, value))
-            cursor.execute(hnsw_sql, params)
-            rows = cursor.fetchall()
-            if len(rows) < limit:
-                cursor.execute(exact_sql, params)
-                rows = cursor.fetchall()
-            for setting, value in previous.items():
-                cursor.execute("SELECT set_config(%s, %s, true)", (setting, value))
-
+    rows = run_hnsw_query_with_fallback(
+        connection,
+        vector,
+        hnsw_sql=_policy_hnsw_sql(filtered),
+        exact_sql=_policy_exact_sql(filtered),
+        params=params,
+        limit=limit,
+    )
     matches = [PolicyHNSWMatch(**row) for row in rows]
     return [match for match in matches if match.score >= threshold]
 
@@ -297,34 +270,25 @@ def fuse_policy_candidates(
     limit: int = 10,
 ) -> list[PolicyChunkMatch]:
     """Fuse BM25 and HNSW policy chunk candidates with the shared RRF implementation."""
-    content_by_id: dict[int, str] = {}
-    for match in bm25_matches:
-        content_by_id.setdefault(match.chunk_id, match.content)
-    for match in hnsw_matches:
-        content_by_id.setdefault(match.chunk_id, match.content)
-
-    bm25_wrapped = [
-        _RRFAdapter(m.chunk_id, m.airline_code, m.section_heading, m.source_path)
-        for m in bm25_matches
-    ]
-    hnsw_wrapped = [
-        _RRFAdapter(m.chunk_id, m.airline_code, m.section_heading, m.source_path)
-        for m in hnsw_matches
-    ]
-    fused = reciprocal_rank_fusion(bm25_wrapped, hnsw_wrapped, limit=limit)
+    fused = fuse_ranked_lists(
+        bm25_matches,
+        hnsw_matches,
+        id_fn=lambda match: match.chunk_id,
+        limit=limit,
+    )
     return [
         PolicyChunkMatch(
-            chunk_id=item.destination_id,
-            airline_code=item.airport_code,
-            section_heading=item.city,
-            source_path=item.country,
-            content=content_by_id[item.destination_id],
-            rrf_score=item.score,
+            chunk_id=chunk_id,
+            airline_code=item.airline_code,
+            section_heading=item.section_heading,
+            source_path=item.source_path,
+            content=item.content,
+            rrf_score=score,
             rerank_score=None,
-            bm25_rank=item.bm25_rank,
-            hnsw_rank=item.hnsw_rank,
+            bm25_rank=bm25_rank,
+            hnsw_rank=hnsw_rank,
         )
-        for item in fused
+        for chunk_id, item, score, bm25_rank, hnsw_rank in fused
     ]
 
 

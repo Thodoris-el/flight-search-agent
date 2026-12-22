@@ -129,3 +129,33 @@ class ManagerTests(unittest.IsolatedAsyncioTestCase):
         })
         self.assertNotIn('input', schemas['exact_flight_search']['properties'])
         self.assertEqual(schemas['exact_flight_search']['properties']['departure']['type'], 'string')
+
+    async def test_chat_recovers_from_turn_error_and_continues(self):
+        import contextlib
+        import io
+        from unittest.mock import AsyncMock, MagicMock, patch
+        from flight_agents import manager
+
+        inputs = iter(["first question", "second question", "exit"])
+        runner_calls = 0
+
+        async def flaky_runner(*args, **kwargs):
+            nonlocal runner_calls
+            runner_calls += 1
+            if runner_calls == 1:
+                raise RuntimeError("transient outage")
+            return type("FakeResult", (), {"final_output": "recovered answer"})()
+
+        stdout = io.StringIO()
+        with patch("builtins.input", side_effect=lambda _prompt="": next(inputs)), \
+                patch.object(manager, "create_manager_agent", return_value=MagicMock()), \
+                patch.object(manager.Runner, "run", side_effect=flaky_runner), \
+                patch.object(manager, "close_cached_clients", new=AsyncMock()) as close_clients, \
+                contextlib.redirect_stdout(stdout):
+            await manager.chat()
+
+        output = stdout.getvalue()
+        self.assertEqual(runner_calls, 2)
+        self.assertIn("transient outage", output)
+        self.assertIn("recovered answer", output)
+        close_clients.assert_awaited_once()
